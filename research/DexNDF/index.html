@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7f8">
 <meta name="description" content="DexNDF learns object-aware geometric priors for dexterous robot hands. Explore the paper, method, and simulated manipulation results.">
 <title>DexNDF · Object-Aware Geometric Dexterous Hand Priors</title>
-<link rel="stylesheet" href="style.css?v=compact-cards-1">
+<link rel="stylesheet" href="style.css?v=application-captions-1">
 <script defer src="page.js?v=inline-motion-1"></script>
 </head>
 <body id="top">
@@ -48,8 +48,10 @@
 </div></section>
 <section id="applications"><div id="demos">
 <h2>Applications</h2>
+<p class="application-intro">Once trained, DexNDF remains frozen and acts as a plug-and-play geometric prior for downstream tasks.</p>
 <article class="section-card application-box" aria-labelledby="imitation-learning">
 <h3 id="imitation-learning">Imitation Learning</h3>
+<p class="task-caption">DexNDF uses a lightweight MLP to score hand configurations, which makes RL reward shaping and MPC rollout evaluation efficient across many parallel environments. The following videos show RL evaluations on held-out objects.</p>
 <div class="video-grid featured"><figure>
   <video width="2160" height="1536" style="aspect-ratio:2160/1536" controls autoplay loop playsinline muted preload="metadata" aria-label="Puzzle cube imitation across five robot hands" poster="assets/posters/imitation-grid-t30.jpg" src="assets/videos/imitation_t30_3x2.mp4" data-motion-preview="assets/motion/imitation_t30_3x2.webp">
     <a href="assets/videos/imitation_t30_3x2.mp4">Download the MP4</a>
@@ -143,6 +145,7 @@
 </article>
 <article class="section-card application-box" aria-labelledby="dexterous-pose-generation">
 <h3 id="dexterous-pose-generation">Dexterous Pose Generation</h3>
+<p class="task-caption">For dexterous hand pose generation, ATGP balances diversity and locality, controlled by the inverse temperature β. With a lower β, the generated poses explore more and are more diverse.</p>
 <div class="video-grid featured">
 <figure>
   <video width="2240" height="1440" style="aspect-ratio:2240/1440" controls autoplay loop playsinline muted preload="metadata" aria-label="Bottle · Pose generation" poster="assets/posters/generation-grid-bottle.jpg" src="assets/videos/generation-grid-bottle.mp4" data-motion-preview="assets/motion/generation-grid-bottle.webp">
@@ -172,6 +175,7 @@
 </article>
 <article class="section-card application-box" aria-labelledby="denoising-grid-sharpa-title">
 <h3 id="denoising-grid-sharpa-title">Dexterous Pose Denoising</h3>
+<p class="task-caption">We also evaluate DexNDF on dexterous hand denoising. It refines noisy hand configurations through iterative geodesic projection and produces more visually plausible results.</p>
 <div class="video-grid featured">
 <figure><video width="3240" height="1144" style="aspect-ratio:3240/1144" controls autoplay loop playsinline muted preload="metadata" aria-labelledby="denoising-grid-sharpa-title" poster="assets/posters/denoising-grid-sharpa.jpg" src="assets/videos/denoising_sharpa_1x3_smooth.mp4" data-motion-preview="assets/motion/denoising_sharpa_1x3_smooth.webp">
     <a href="assets/videos/denoising_sharpa_1x3_smooth.mp4">Download the MP4</a>
