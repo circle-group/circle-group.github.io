@@ -27,7 +27,7 @@ svg.icon{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width
 figcaption{font-size:.92rem;color:var(--muted);line-height:1.55}
 .leadfigure figcaption,.methodfigure figcaption{text-align:center;max-width:830px;margin:.85rem auto 0;text-wrap:pretty}
 .section-card {
-  max-width:740px;
+  max-width:800px;
   margin-inline:auto;
   background:#fff;
   border:1px solid #e1e6e9;
@@ -41,14 +41,14 @@ main > #applications + .section-card { margin-top:var(--card-gap); }
 .leadfigure { margin:0 auto 2.5rem; }
 .section-card h2, #applications h2 { text-align:center; }
 #applications { padding-top:clamp(.75rem, 2vw, 1.5rem); }
-#applications h2 { margin-bottom:.65rem; }
-.application-intro { max-width:64ch; margin:0 auto 1.5rem; text-align:center; text-wrap:balance; }
-.application-intro, .task-caption { font-size:.95rem; line-height:1.55; color:var(--muted); }
+#method h2, #applications h2 { margin-bottom:.65rem; }
+.section-intro { max-width:64ch; margin:0 auto 1.5rem; text-align:center; text-wrap:balance; }
+.section-intro, .task-caption { font-size:.95rem; line-height:1.55; color:var(--muted); }
 .task-caption { margin-top:.55rem; }
 #citation pre { margin-top:1.4rem; background:#f6f8f9; border-color:#e5eaec; }
 h2{font-size:clamp(1.85rem,3.5vw,2.6rem);line-height:1.14;letter-spacing:-.047em;font-weight:630}
 h3{font-size:1.38rem;line-height:1.25;letter-spacing:-.027em}
-.reading{max-width:790px;margin:auto}.reading p{margin-top:1rem}
+.reading{max-width:790px;margin:auto}#abstract .reading p{margin-top:1rem}
 .centerhead{text-align:center}.methodfigure{margin:2rem auto 0}
 .results-head{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:1.55rem}
 .tablewrap{overflow-x:auto;margin-top:1.5rem}
@@ -75,10 +75,11 @@ button.upcoming:disabled{color:#4d6265;border-color:#d6e0df;background:#f5f8f7;c
 
 
 .authors a{color:inherit;text-decoration:none}.authors a:hover,.authors a:focus-visible{text-decoration:underline}
-#method h3{margin:2rem 0 .65rem}#method p{margin:0;font-size:.95rem;line-height:1.55}
+#method h3{margin:2rem 0 .65rem}#method h3 + p{margin:0;font-size:.95rem;line-height:1.55}
 .methodfigure img{width:min(100%,570px)}.methodfigure.atgp img{width:100%}
 
-#demos .video-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:1.25rem 0}
+#demos .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem;margin:1.25rem 0}
+@media(max-width:700px){#demos .video-grid{grid-template-columns:minmax(0,1fr);gap:1.5rem}}
 #demos video{display:block;width:100%;height:auto;object-fit:contain;background:#f0f2f2;border-radius:5px}
 #demos figure{min-width:0}
 #demos figcaption{margin:.55rem 0 0;color:var(--ink)}
