@@ -1,38 +1,78 @@
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const videos = document.querySelectorAll("#applications video");
 
-function isExpanded(video) {
-  const group = video.closest("details");
-  return !group || group.open;
-}
+for (const panel of document.querySelectorAll("#applications .application-box")) {
+  const videos = Array.from(panel.querySelectorAll("video"));
+  if (!videos.length) continue;
 
-// Start each clip once it comes into view. Scrolling leaves playback controls alone.
-const observer = new IntersectionObserver(entries => {
-  for (const { target: video, isIntersecting } of entries) {
-    if (!isIntersecting || motion.matches || !isExpanded(video)) continue;
-    observer.unobserve(video);
-    video.play().catch(() => {
-      // The native play button remains available if the browser blocks autoplay.
+  const playButton = document.createElement("button");
+  playButton.type = "button";
+  playButton.className = "button";
+  playButton.textContent = "Play demos";
+  playButton.hidden = true;
+  panel.querySelector("h3").after(playButton);
+  let optedIn = false;
+  const blocked = new Set();
+
+  function isOpen(video) {
+    const group = video.closest("details");
+    return !group || group.open;
+  }
+
+  function updateButton() {
+    playButton.hidden = !(motion.matches && !optedIn) && blocked.size === 0;
+  }
+
+  function start(video) {
+    video.autoplay = true;
+    video.play().catch(error => {
+      if (error.name === "NotAllowedError" && isOpen(video)) {
+        blocked.add(video);
+        updateButton();
+      }
     });
   }
-}, { rootMargin: "100px" });
 
-function updatePlayback(video) {
-  if (motion.matches || !isExpanded(video)) {
-    observer.unobserve(video);
-    video.pause();
-  } else {
-    observer.observe(video);
-  }
-}
-
-for (const video of videos) {
-  video.loop = true;
-  updatePlayback(video);
-}
-document.querySelectorAll("details.more-videos").forEach(group => {
-  group.addEventListener("toggle", () => {
-    group.querySelectorAll("video").forEach(updatePlayback);
+  const observer = new IntersectionObserver(entries => {
+    for (const {target: video, isIntersecting} of entries) {
+      if (isIntersecting && isOpen(video) && (!motion.matches || optedIn)) start(video);
+    }
   });
-});
-motion.addEventListener("change", () => videos.forEach(updatePlayback));
+
+  function prepare(video) {
+    if (!isOpen(video) || (motion.matches && !optedIn)) {
+      observer.unobserve(video);
+      video.autoplay = false;
+      video.pause();
+      blocked.delete(video);
+    } else {
+      observer.observe(video);
+    }
+    updateButton();
+  }
+
+  for (const video of videos) {
+    video.defaultMuted = true;
+    video.muted = true;
+    video.addEventListener("playing", () => {
+      // Once playing, leave subsequent pauses to the visitor.
+      observer.unobserve(video);
+      blocked.delete(video);
+      updateButton();
+    });
+    prepare(video);
+  }
+
+  playButton.addEventListener("click", () => {
+    optedIn = true;
+    for (const video of videos.filter(isOpen)) start(video);
+    updateButton();
+  });
+
+  panel.querySelectorAll("details").forEach(group => {
+    group.addEventListener("toggle", () => group.querySelectorAll("video").forEach(prepare));
+  });
+  motion.addEventListener("change", () => {
+    optedIn = false;
+    videos.forEach(prepare);
+  });
+}
