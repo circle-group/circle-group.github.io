@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7f8">
 <meta name="description" content="DexNDF learns object-aware geometric priors for dexterous robot hands. Explore the paper, method, and simulated manipulation results.">
 <title>DexNDF · Object-Aware Geometric Dexterous Hand Priors</title>
-<link rel="stylesheet" href="style.css?v=paired-videos-1">
+<link rel="stylesheet" href="style.css?v=training-paragraphs-1">
 <script defer src="page.js?v=inline-motion-1"></script>
 </head>
 <body id="top">
@@ -45,7 +45,9 @@
 <figure class="methodfigure atgp"><a href="assets/figures/tempered-torus.webp"><img src="assets/figures/tempered-torus.webp" width="2097" height="495" loading="lazy" alt="Three tori at inverse temperatures 1, 6, and 20. Warm colors concentrate around the stronger of two modes as inverse temperature rises."></a>
 </figure>
 <h3 id="learning-from-sparse-grasps">Novel Training Scheme</h3>
-<p>To learn from sparse robot manipulation data, we use 3D object geometry to pool reference grasps from similarly shaped objects and exclude those objects when selecting negative examples. We also align pose representations across hands so the field can generalize to unseen hand embodiments.</p>
+<p>To learn from sparse robot manipulation data, we use 3D object geometry to pool reference grasps from similarly shaped objects and exclude those objects when selecting negative examples.</p>
+<p>To obtain smoother and more accurate derivatives of the predicted distance with respect to hand configurations, we use a score direction matching loss as an additional source of supervision.</p>
+<p>We also use object geometry to align pose representations across hands, enabling a single field to model multiple hand embodiments and generalize to unseen ones.</p>
 </div></section>
 <section id="applications"><div id="demos">
 <h2>Applications</h2>
