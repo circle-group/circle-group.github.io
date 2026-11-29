@@ -41,7 +41,10 @@ main > #applications + .section-card { margin-top:var(--card-gap); }
 .leadfigure { margin:0 auto 2.5rem; }
 .section-card h2, #applications h2 { text-align:center; }
 #applications { padding-top:clamp(.75rem, 2vw, 1.5rem); }
-#applications h2 { margin-bottom:clamp(1rem, 2.3vw, 1.7rem); }
+#applications h2 { margin-bottom:.65rem; }
+.application-intro { max-width:64ch; margin:0 auto 1.5rem; text-align:center; text-wrap:balance; }
+.application-intro, .task-caption { font-size:.95rem; line-height:1.55; color:var(--muted); }
+.task-caption { margin-top:.55rem; }
 #citation pre { margin-top:1.4rem; background:#f6f8f9; border-color:#e5eaec; }
 h2{font-size:clamp(1.85rem,3.5vw,2.6rem);line-height:1.14;letter-spacing:-.047em;font-weight:630}
 h3{font-size:1.38rem;line-height:1.25;letter-spacing:-.027em}
