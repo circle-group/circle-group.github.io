@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7f8">
 <meta name="description" content="DexNDF learns object-aware geometric priors for dexterous robot hands. Explore the paper, method, and simulated manipulation results.">
 <title>DexNDF · Object-Aware Geometric Dexterous Hand Priors</title>
-<link rel="stylesheet" href="style.css?v=abstract-before-figure-1">
+<link rel="stylesheet" href="style.css?v=teaser-caption-1">
 <!-- pose-map-head:begin -->
 <link rel="stylesheet" href="pose-map/pose_map.css?v=f1837186">
 <script type="importmap">{ "imports": { "three": "./pose-map/lib/three.module.js" } }</script>
@@ -37,6 +37,7 @@
     data-motion-preview="assets/motion/project-teaser.webp">
     <a href="assets/videos/project-teaser.mp4">Download the teaser video</a>
   </video>
+  <figcaption>The leftmost human hand demonstration is kinematic, and all other dexterous hand interactions are simulated with physics.</figcaption>
 </figure>
 <section class="section-card" id="abstract"><div class="reading">
 <h2>Abstract</h2><p>Learning dexterous manipulation priors requires modeling object-dependent robot-hand configuration spaces from sparse demonstrations. We introduce DexNDF, a cross-embodiment, object-aware geometric neural distance field. We represent revolute joints on a product of circles via our TorusHand. Through embodiment-specific embeddings, object-aware grasp pooling, and negative sampling, we learn a shared conditional field, which is formulated as an energy-based model, that connects distance-field gradients to the Riemannian score, yielding a <em>score direction supervision</em> alongside distance regression. Our novel <em>stochastic tempered geodesic projection</em> unifies denoising and sampling. To zero-shot generalize to unseen hands, we train only a lightweight adapter using kinematic correspondences, requiring no target-hand interaction data. Over six training embodiments and one unseen hand, we demonstrate improved denoising and manipulation performance across pose denoising, pose generation, dexterous grasping, RL-based imitation learning, and model predictive control.</p></div></section>
