@@ -9,14 +9,13 @@
  "credits": "[YOUR TEXT: credits - Inspire hand visual meshes: dex-urdf (MIT); camera mesh: OakInk; grasps: DexManipNet]",
  "kinds": {
   "valid": "Valid grasps",
-  "noise_exp": "Negatives, noise σ {sigma}",
-  "noise_exp_large": "Negatives, noise σ {sigma}"
+  "negative": "Negative"
  },
  "formats": {
   "valid": "Valid grasp {i} of {n} · real distance 0",
-  "negative": "Negative {i} · noise σ {sigma}, h = {h} rad · real distance {d} rad ({deg}°)",
+  "negative": "Negative sample with geodesic distance {deg}° to nearest plausible pose",
   "tip_valid": "Valid grasp {i}",
-  "tip_negative": "Negative {i} · {d} rad ({deg}°)"
+  "tip_negative": "Negative sample · {deg}°"
  },
  "caption": "[YOUR TEXT: figure caption under the three panels]"
 }

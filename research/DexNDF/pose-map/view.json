@@ -1,8 +1,18 @@
 {
  "_note": "Default 3-D view. direction = from the scene centre towards the camera (object frame, +Z up); distance = multiple of the distance that fits the scene's bounding sphere; target_offset = shift of the orbit centre in scene radii; fov in degrees; grasp = the valid grasp shown first. Press V over the 3-D view to print the current values, then paste them here.",
- "direction": [0.9, -1.2, 0.8],
+ "direction": [
+  0.9,
+  -1.2,
+  0.8
+ ],
  "distance": 1.1,
- "target_offset": [0, 0, 0],
+ "target_offset": [
+  0,
+  0,
+  0
+ ],
  "fov": 35,
- "grasp": 0
+ "grasp": 0,
+ "map_legend": false,
+ "map_axes": false
 }

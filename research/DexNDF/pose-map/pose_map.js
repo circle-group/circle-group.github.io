@@ -29,14 +29,15 @@ try {
 
   // ---- colour: turbo2 (deep blue = real distance 0, deep red = the largest; the cyan-green-yellow band squeezed into 0.40-0.58)
   const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const RAMP = [[0, '#30123b'], [0.14, '#4454c4'], [0.28, '#4490fe'], [0.40, '#1fc8de'], [0.45, '#29efa2'], [0.49, '#7eff55'], [0.53, '#c1f334'],
+  const RAMP = [[0, '#081d75'], [0.14, '#4454c4'], [0.28, '#4490fe'], [0.40, '#1fc8de'], [0.45, '#29efa2'], [0.49, '#7eff55'], [0.53, '#c1f334'],
     [0.58, '#f1ca3a'], [0.68, '#fe922a'], [0.82, '#ea4f0d'], [1, '#7a0403']].map(([p, h]) => [p, hex3(h)]);
   const rgb = t => { t = Math.max(0, Math.min(1, t)); let i = 0; while (i < RAMP.length - 2 && t > RAMP[i + 1][0]) i++;
     const [p0, c0] = RAMP[i], [p1, c1] = RAMP[i + 1], f = (t - p0) / (p1 - p0);
     return `rgb(${c0.map((c, k) => Math.round(c + f * (c1[k] - c))).join(',')})`; };
   const hi = D.dist_max;
   $('bar').style.background = `linear-gradient(to right, ${Array.from({ length: 21 }, (_, i) => rgb(i / 20)).join(', ')})`;
-  $('ticks').innerHTML = Array.from({ length: 5 }, (_, i) => { const v = hi * i / 4; return `<span>${v.toFixed(2)} (${deg(v).toFixed(0)}&deg;)</span>`; }).join('');
+  // colour bar in degrees only (2026-12-02, user: "color only has degree unit, not radian")
+  $('ticks').innerHTML = Array.from({ length: 5 }, (_, i) => `<span>${deg(hi * i / 4).toFixed(0)}&deg;</span>`).join('');
 
   // ---- left: the map (equal scale, padded square; PCA axes labelled, a scale bar in rad)
   const xs = P.map(p => p.x), ys = P.map(p => p.y);
@@ -46,14 +47,20 @@ try {
   const svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
   const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
     if (text != null) e.textContent = text; svg.appendChild(e); return e; };
-  const ax = { fill: '#50646b', 'font-size': 24, 'font-family': 'Inter, Segoe UI, Arial, sans-serif', 'pointer-events': 'none' };
-  mk('text', { ...ax, x: 976, y: 972, 'text-anchor': 'end' }, 'PC 1 →'); mk('text', { ...ax, x: 26, y: 44 }, '↑ PC 2');
-  const L = [2, 1, 0.5, 0.2, 0.1, 0.05].find(v => v * S <= 0.2 * (1000 - 2 * PAD));
-  if (L == null) throw new Error(`no scale-bar length for a span of ${span}`);
-  const xb = 40, yb = 950;
-  mk('line', { x1: xb, y1: yb, x2: xb + L * S, y2: yb, stroke: '#50646b', 'stroke-width': 3 });
-  for (const x of [xb, xb + L * S]) mk('line', { x1: x, y1: yb - 8, x2: x, y2: yb + 8, stroke: '#50646b', 'stroke-width': 3 });
-  mk('text', { ...ax, x: xb + L * S / 2, y: yb - 14, 'text-anchor': 'middle' }, `${L} rad`);
+  // view.json switches (2026-12-02, user: "remove all legend in the leftmost figure"): map_axes = the PC axis labels + scale bar
+  // on the map, map_legend = the colour bar + checkboxes under it; both false now
+  for (const k of ['map_legend', 'map_axes']) if (typeof VW[k] !== 'boolean') throw new Error(`view.json: "${k}" must be true or false`);
+  if (!VW.map_legend) $('legend').style.display = 'none';
+  if (VW.map_axes) {
+    const ax = { fill: '#50646b', 'font-size': 24, 'font-family': 'Inter, Segoe UI, Arial, sans-serif', 'pointer-events': 'none' };
+    mk('text', { ...ax, x: 976, y: 972, 'text-anchor': 'end' }, 'PC 1 →'); mk('text', { ...ax, x: 26, y: 44 }, '↑ PC 2');
+    const L = [2, 1, 0.5, 0.2, 0.1, 0.05].find(v => v * S <= 0.2 * (1000 - 2 * PAD));
+    if (L == null) throw new Error(`no scale-bar length for a span of ${span}`);
+    const xb = 40, yb = 950;
+    mk('line', { x1: xb, y1: yb, x2: xb + L * S, y2: yb, stroke: '#50646b', 'stroke-width': 3 });
+    for (const x of [xb, xb + L * S]) mk('line', { x1: x, y1: yb - 8, x2: x, y2: yb + 8, stroke: '#50646b', 'stroke-width': 3 });
+    mk('text', { ...ax, x: xb + L * S / 2, y: yb - 14, 'text-anchor': 'middle' }, `${L} rad`);
+  }
   const order = [...P.keys()].sort((a, b) => ((P[a].k === 0) - (P[b].k === 0)) || (P[a].d - P[b].d));
   const dots = [], rings = [];
   for (const i of order) {
@@ -64,17 +71,19 @@ try {
   }
   const ring = stroke => mk('circle', { r: 15, fill: 'none', stroke, 'stroke-width': 4, 'pointer-events': 'none', style: 'display:none' });
   const hoverRing = ring('#172c32'), pinRing = ring('#b95b23');
-  const visible = {}, counts = {};
-  for (const p of P) counts[p.k] = (counts[p.k] || 0) + 1;
-  $('kinds').innerHTML = Object.keys(D.kinds).filter(k => counts[k]).map(k => {
-    const kd = D.kinds[k], lab = TX.kinds[kd.key]; if (lab == null) throw new Error(`text.json kinds: no label for ${kd.key}`);
-    const sw = +k === 0 ? `<svg width="18" height="18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#172c32" stroke-width="1.5"/><circle cx="9" cy="9" r="5.5" fill="${rgb(0)}" stroke="#fff" stroke-width="1.5"/></svg>`
-      : `<svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="${rgb(+k === 1 ? 0.25 : 0.7)}"/></svg>`;
-    visible[k] = true;
-    return `<label><input type="checkbox" data-k="${k}" checked>${sw}${fill(lab, { sigma: kd.sigma ?? '' })} <span class="pm-n">${counts[k].toLocaleString('en')}</span></label>`;
+  // one checkbox per legend group (2026-12-02, user: "merge this two, call it negative"): data.json kinds carry a group ('valid' or
+  // 'negative'); a group's checkbox shows / hides all its kinds; its count is their sum
+  const visible = {}, groups = {};
+  for (const k of Object.keys(D.kinds)) { const g = D.kinds[k].group; if (!g) throw new Error(`data.json kind ${k}: no group`); (groups[g] = groups[g] || { kinds: [], n: 0 }).kinds.push(k); visible[k] = true; }
+  for (const p of P) groups[D.kinds[p.k].group].n++;
+  $('kinds').innerHTML = Object.entries(groups).filter(([, G]) => G.n).map(([g, G]) => {
+    const lab = TX.kinds[g]; if (lab == null) throw new Error(`text.json kinds: no label for ${g}`);
+    const sw = g === 'valid' ? `<svg width="18" height="18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#172c32" stroke-width="1.5"/><circle cx="9" cy="9" r="5.5" fill="${rgb(0)}" stroke="#fff" stroke-width="1.5"/></svg>`
+      : '<svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="#9aa5ad"/></svg>';            // grey: a negative's colour is its distance
+    return `<label><input type="checkbox" data-g="${g}" checked>${sw}${lab} <span class="pm-n">${G.n.toLocaleString('en')}</span></label>`;
   }).join('');
   for (const cb of $('kinds').querySelectorAll('input')) cb.onchange = () => {
-    visible[cb.dataset.k] = cb.checked;
+    for (const k of groups[cb.dataset.g].kinds) visible[k] = cb.checked;
     for (const c of dots) c.style.display = visible[P[+c.dataset.i].k] ? '' : 'none';
     for (const r of rings) r.style.display = visible[0] ? '' : 'none';
     if (pinned >= 0 && !visible[P[pinned].k]) { pinned = -1; place(pinRing, -1); }
