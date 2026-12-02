@@ -16,7 +16,7 @@
 #pose-map #pm-kinds { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; }
 #pose-map #pm-kinds label { display: inline-flex; align-items: center; gap: 5px; color: var(--pm-ink); cursor: pointer; }
 #pose-map .pm-n { color: var(--pm-muted); font-variant-numeric: tabular-nums; }
-#pose-map #pm-cap { color: var(--pm-ink); min-height: 1.45em; }
+#pose-map #pm-cap { min-height: 1.45em; }
 #pose-map .pm-row { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
 #pose-map button#pm-reset { font: inherit; font-size: .78rem; padding: 3px 10px; border: 1px solid #c8d7d4; border-radius: 8px; background: transparent; color: var(--pm-ink); cursor: pointer; }
 #pose-map button#pm-reset:hover { background: var(--pm-soft); }
