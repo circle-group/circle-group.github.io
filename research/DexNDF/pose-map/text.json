@@ -17,5 +17,6 @@
   "negative": "Negative {i} · noise σ {sigma}, h = {h} rad · real distance {d} rad ({deg}°)",
   "tip_valid": "Valid grasp {i}",
   "tip_negative": "Negative {i} · {d} rad ({deg}°)"
- }
+ },
+ "caption": "[YOUR TEXT: figure caption under the three panels]"
 }
