@@ -39,6 +39,7 @@ main > .section-card + .section-card,
 main > #applications,
 main > #applications + .section-card { margin-top:var(--card-gap); }
 .leadfigure { margin:0 auto 2.5rem; }
+.project-teaser { margin:0 auto clamp(1.6rem, 4vw, 3rem); }
 .section-card h2, #applications h2 { text-align:center; }
 #applications { padding-top:clamp(.75rem, 2vw, 1.5rem); }
 #method h2, #applications h2 { margin-bottom:.65rem; }
@@ -81,7 +82,7 @@ button.upcoming:disabled{color:#4d6265;border-color:#d6e0df;background:#f5f8f7;c
 
 #demos .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem;margin:1.25rem 0}
 @media(max-width:700px){#demos .video-grid{grid-template-columns:minmax(0,1fr);gap:1.5rem}}
-#demos video{display:block;width:100%;height:auto;object-fit:contain;background:#f0f2f2;border-radius:5px}
+#demos video,.project-teaser video{display:block;width:100%;height:auto;object-fit:contain;background:#f0f2f2;border-radius:5px}
 #demos figure{min-width:0}
 #demos figcaption{margin:.55rem 0 0;color:var(--ink)}
 #demos .more-videos{margin-top:2rem;border-block:1px solid var(--line)}
@@ -110,5 +111,5 @@ button.upcoming:disabled{color:#4d6265;border-color:#d6e0df;background:#f5f8f7;c
 
 
 .hero .buttons > .button{width:10rem;max-width:100%}
-#applications .motion-preview{display:block;width:100%;height:auto;border-radius:5px;cursor:pointer}
-#applications .motion-preview:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.motion-preview{display:block;width:100%;height:auto;border-radius:5px;cursor:pointer}
+.motion-preview:focus-visible{outline:3px solid var(--teal);outline-offset:3px}

@@ -1,5 +1,5 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const demos = document.querySelectorAll("#applications video");
+const demos = document.querySelectorAll("video[data-motion-preview]");
 const previews = new Map();
 
 function mayAnimate(video) {
