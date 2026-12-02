@@ -7,6 +7,10 @@
 <meta name="description" content="DexNDF learns object-aware geometric priors for dexterous robot hands. Explore the paper, method, and simulated manipulation results.">
 <title>DexNDF · Object-Aware Geometric Dexterous Hand Priors</title>
 <link rel="stylesheet" href="style.css?v=abstract-before-figure-1">
+<!-- pose-map-head:begin -->
+<link rel="stylesheet" href="pose-map/pose_map.css?v=f1837186">
+<script type="importmap">{ "imports": { "three": "./pose-map/lib/three.module.js" } }</script>
+<!-- pose-map-head:end -->
 <script defer src="page.js?v=project-teaser-1"></script>
 </head>
 <body id="top">
@@ -57,6 +61,29 @@
 <p>To obtain smoother and more accurate derivatives of the predicted distance with respect to hand configurations, we use a score direction matching loss as an additional source of supervision.</p>
 <p>We also use object geometry to align pose representations across hands, enabling a single field to model multiple hand embodiments and generalize to unseen ones.</p>
 </div></section>
+<!-- pose-map:begin -->
+<!-- DexNDF pose map (robot_handf/viz/pacmap/website): three panels, no card; pose-map/pose_map.js fills every pm-* element and
+     text.json supplies every sentence. Inserted above "Applications" by build_pose_map_site.py --page. -->
+<figure id="pose-map">
+  <div class="pm-panels">
+    <div class="pm-panel">
+      <div class="pm-above" id="pm-lgtitle"></div>
+      <div class="pm-square" id="pm-map"><svg id="pm-svg" preserveAspectRatio="xMidYMid meet"></svg><div id="pm-tip"></div></div>
+      <div class="pm-below"><div id="pm-legend"><span id="pm-key"></span><div class="pm-scale"><div id="pm-bar"></div><div id="pm-ticks"></div></div></div></div>
+    </div>
+    <div class="pm-panel">
+      <div class="pm-above" id="pm-cap"></div>
+      <div class="pm-square" id="pm-view" tabindex="0"><div id="pm-viewdump"></div></div>
+    </div>
+    <div class="pm-panel">
+      <div class="pm-square pm-torus"><img id="pm-torus-img" alt="" width="663" height="485"></div>
+    </div>
+  </div>
+  <figcaption id="pm-caption"></figcaption>
+  <div id="pm-err"></div>
+</figure>
+<script type="module" src="pose-map/pose_map.js?v=f1837186"></script>
+<!-- pose-map:end -->
 <section id="applications"><div id="demos">
 <h2>Applications</h2>
 <p class="section-intro">Once trained, DexNDF remains frozen and acts as a plug-and-play geometric prior for downstream tasks.</p>

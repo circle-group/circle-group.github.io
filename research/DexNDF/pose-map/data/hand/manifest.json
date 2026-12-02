@@ -1,0 +1,18 @@
+{
+ "links": {
+  "R_hand_base_link": "right_base_link.json",
+  "R_thumb_proximal_base": "right_thumb_proximal_base.json",
+  "R_thumb_proximal": "right_thumb_proximal.json",
+  "R_thumb_intermediate": "right_thumb_intermediate.json",
+  "R_thumb_distal": "right_thumb_distal.json",
+  "R_index_proximal": "right_index_proximal.json",
+  "R_index_intermediate": "right_index_intermediate.json",
+  "R_middle_proximal": "right_index_proximal.json",
+  "R_middle_intermediate": "right_middle_intermediate.json",
+  "R_ring_proximal": "right_index_proximal.json",
+  "R_ring_intermediate": "right_index_intermediate.json",
+  "R_pinky_proximal": "right_index_proximal.json",
+  "R_pinky_intermediate": "right_pinky_intermediate.json"
+ },
+ "source": "dex-urdf (github.com/dexsuite/dex-urdf, MIT): robots/hands/inspire_hand/meshes/visual"
+}

@@ -1,0 +1,14 @@
+{
+ "_note": "All sentences in the figure come from this file (the authors' own words). Keys in 'formats' are label templates: {i}, {n}, {sigma}, {h}, {d}, {deg} are filled in by the page.",
+ "legend_title": "PCA visualization for plausible poses and negative samples with different distances to the zero-level set (plausible pose set)",
+ "kinds": {
+  "valid": "Plausible poses"
+ },
+ "formats": {
+  "valid": "Valid grasp {i} of {n} · real distance 0",
+  "negative": "Negative sample with geodesic distance {deg}° to nearest plausible pose",
+  "tip_valid": "Valid grasp {i}",
+  "tip_negative": "Negative sample · {deg}°"
+ },
+ "caption": "The PCA visualization (left) for plausible poses and negative samples for Inspire hand on camera object, with corresponding hand-object mesh (middle). The right hand side shows how negative temperature influences the tempered posterior on the torus."
+}
