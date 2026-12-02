@@ -3,7 +3,7 @@
  "title": "[YOUR TEXT: page title]",
  "intro": "[YOUR TEXT: what this map shows - dots, colours, layout - and how to read it]",
  "back_link": "← DexNDF",
- "legend_title": "[YOUR TEXT: colour bar caption (real distance to the nearest valid grasp, rad)]",
+ "legend_title": "PCA visualization for plausible poses and negative samples with different distances to the zero-level set (plausible pose set)",
  "view_hint": "[YOUR TEXT: how to use the 3-D view, e.g. hover / tap a dot; drag to turn]",
  "reset_button": "Reset view",
  "credits": "[YOUR TEXT: credits - Inspire hand visual meshes: dex-urdf (MIT); camera mesh: OakInk; grasps: DexManipNet]",
