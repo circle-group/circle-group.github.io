@@ -12,9 +12,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from './lib/OrbitControls.js';
 const BASE = new URL('.', import.meta.url);
+// every file is fetched with this script's own ?v= (the build hashes all pose-map files into it), so older cached data never meets
+// a newer script (2026-12-02)
+const VER = new URL(import.meta.url).searchParams.get('v');
+const at = u => { const x = new URL(u, BASE); if (VER) x.searchParams.set('v', VER); return x; };
 const ROOT = document.getElementById('pose-map');
 const $ = id => { const e = document.getElementById('pm-' + id); if (!e) throw new Error(`#pm-${id} is missing in the page`); return e; };
-const get = async u => { const r = await fetch(new URL(u, BASE)); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
+const get = async u => { const r = await fetch(at(u)); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => { if (!(k in v)) throw new Error(`text.json: {${k}} has no value in "${s}"`); return v[k]; });
 const setText = (id, s) => { const e = document.getElementById('pm-' + id); if (e) e.textContent = s; };     // optional elements
 try {
@@ -101,10 +105,15 @@ try {
   // ---- middle: the coloured camera and the dex-urdf Inspire hand
   const H = viewer($('view'), VW.fov);
   const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-  const O = await (await get(`data/${D.object}`)).json(), nC = O.faces * 3;
-  if (O.positions.length !== 3 * nC || O.normals.length !== 3 * nC || O.colors_srgb.length !== 3 * nC) throw new Error(`${D.object}: sizes`);
-  const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.Float32BufferAttribute(O.positions, 3));
-  og.setAttribute('normal', new THREE.Float32BufferAttribute(O.normals, 3)); og.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(O.colors_srgb, lin), 3));
+  // the camera as indexed vertices (2026-12-02, refined mesh): integer positions in unit_m, normals * normal_scale, sRGB 0-255
+  const O = await (await get(`data/${D.object}`)).json(), nv = O.vertices;
+  if (O.format !== 'indexed' || O.positions.length !== 3 * nv || O.normals.length !== 3 * nv || O.colors_srgb.length !== 3 * nv || O.indices.length !== 3 * O.faces)
+    throw new Error(`${D.object}: format ${O.format}, ${nv} vertices, ${O.faces} faces: sizes do not match`);
+  const nrm = Float32Array.from(O.normals, v => v / O.normal_scale);
+  for (let i = 0; i < nrm.length; i += 3) { const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]); if (!(l > 0)) throw new Error(`${D.object}: zero normal`); nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l; }
+  const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(O.positions, v => v * O.unit_m), 3));
+  og.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); og.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(O.colors_srgb, lin), 3));
+  og.setIndex(O.indices);
   H.scene.add(new THREE.Mesh(og, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide })));
   const HM = await (await get(`data/${D.hand}`)).json(), files = {}, geo = {};
   for (const f of new Set(Object.values(HM.links))) files[f] = (await get(`data/hand/${f}`)).json();
@@ -138,7 +147,7 @@ try {
 
   // ---- right: placeholder (user: "sorry beta=1", "just put one torus on right hand side"): the beta = 1 torus of the page's
   // tempered-torus figure, title removed, transparent background (website/make_torus_placeholder.py -> torus_placeholder.png)
-  $('torus-img').src = new URL('torus_placeholder.png', BASE).href;
+  $('torus-img').src = at('torus_placeholder.png').href;
   (function loop() { requestAnimationFrame(loop); H.draw(); })();
 
   // ---- hover / click on the map -> the middle panel
