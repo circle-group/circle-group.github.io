@@ -15,5 +15,5 @@
   "tip_valid": "Valid grasp {i}",
   "tip_negative": "Negative sample · {deg}°"
  },
- "caption": "The PCA visualization (left) for plausible poses and negative samples for inpire hand on camera object, with corresponding hand-object mesh (middle). The right hand side shows how negative temperature influence the tempered posterior on the torus."
+ "caption": "The PCA visualization (left) for plausible poses and negative samples for Inspire hand on camera object, with corresponding hand-object mesh (middle). The right hand side shows how negative temperature influences the tempered posterior on the torus."
 }
