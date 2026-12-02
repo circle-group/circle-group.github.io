@@ -15,7 +15,7 @@
   #pm-intro { color: #50646b; max-width: 900px; margin: 0; }
   #pm-credits { margin-top: 14px; font-size: .78rem; color: #50646b; }
 </style>
-<link rel="stylesheet" href="pose_map.css?v=e771d5a7">
+<link rel="stylesheet" href="pose_map.css?v=f1837186">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 </head>
 <body>
@@ -28,12 +28,13 @@
 <figure id="pose-map">
   <div class="pm-panels">
     <div class="pm-panel">
-      <div class="pm-square" id="pm-map"><svg id="pm-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"></svg><div id="pm-tip"></div></div>
-      <div class="pm-below"><div id="pm-lgtitle"></div><div id="pm-legend"><div id="pm-bar"></div><div id="pm-ticks"></div><div id="pm-kinds"></div></div></div>
+      <div class="pm-above" id="pm-lgtitle"></div>
+      <div class="pm-square" id="pm-map"><svg id="pm-svg" preserveAspectRatio="xMidYMid meet"></svg><div id="pm-tip"></div></div>
+      <div class="pm-below"><div id="pm-legend"><span id="pm-key"></span><div class="pm-scale"><div id="pm-bar"></div><div id="pm-ticks"></div></div></div></div>
     </div>
     <div class="pm-panel">
+      <div class="pm-above" id="pm-cap"></div>
       <div class="pm-square" id="pm-view" tabindex="0"><div id="pm-viewdump"></div></div>
-      <div class="pm-below"><div id="pm-cap"></div><div class="pm-row"><button type="button" id="pm-reset"></button></div></div>
     </div>
     <div class="pm-panel">
       <div class="pm-square pm-torus"><img id="pm-torus-img" alt="" width="663" height="485"></div>
@@ -45,6 +46,6 @@
 
   <p id="pm-credits"></p>
 </div>
-<script type="module" src="pose_map.js?v=e771d5a7"></script>
+<script type="module" src="pose_map.js?v=f1837186"></script>
 </body>
 </html>

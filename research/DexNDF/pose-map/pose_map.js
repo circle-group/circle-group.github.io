@@ -4,8 +4,9 @@
 // (user: "no white bubble, like teasor video and teasor image ... three box, left one is the pca, middle is the changing robot hand,
 // right side leave a placeholder with a torus (like beta=0 torus)"):
 //   left    the PCA map: valid grasps + exponential-noise negatives on the true-distance layout (a negative's map distance to the
-//           nearest grasp dot = its real distance), turbo2 colours, legend + one checkbox per kind under it
-//   middle  the hovered / clicked pose: the dex-urdf Inspire hand on the Blender-coloured camera; label + reset under it
+//           nearest grasp dot = its real distance), turbo2 colours; caption above, compact legend (plausible-pose dot + colour bar) under it
+//   middle  the hovered / clicked pose: the dex-urdf Inspire hand on the Blender-coloured camera; caption above (no Reset button since
+//           2026-12-02, user: "delete reset view button")
 //   right   a placeholder: the beta = 1 torus of the page's tempered-torus figure (title removed, transparent background)
 // All sentences come from text.json; the default hand view from view.json (press V over the hand view to print the current one).
 import * as THREE from 'three';
@@ -22,9 +23,9 @@ try {
   const P = D.points, N = P.length, NV = D.n_valid, J = D.visuals.length;
   if (N !== D.n || !(NV > 0)) throw new Error(`data.json: ${N} points, n ${D.n}, n_valid ${NV}`);
   P.forEach((p, i) => { if (!(p.k in D.kinds) || (p.k === 0) !== (i < NV) || p.L.length !== 12 * J) throw new Error(`point ${i}: kind ${p.k}, ${p.L.length} matrix numbers`); });
-  for (const k of ['caption', 'legend_title', 'reset_button', 'kinds', 'formats']) if (!(k in TX)) throw new Error(`text.json: no "${k}"`);
+  for (const k of ['caption', 'legend_title', 'kinds', 'formats']) if (!(k in TX)) throw new Error(`text.json: no "${k}"`);
   setText('title', TX.title); setText('intro', TX.intro); setText('back', TX.back_link); setText('credits', TX.credits);
-  $('caption').textContent = TX.caption; $('lgtitle').textContent = TX.legend_title; $('reset').textContent = TX.reset_button;
+  $('caption').textContent = TX.caption; $('lgtitle').textContent = TX.legend_title;
   const deg = r => r * 180 / Math.PI;
 
   // ---- colour: turbo2 (deep blue = real distance 0, deep red = the largest; the cyan-green-yellow band squeezed into 0.40-0.58)
@@ -36,58 +37,51 @@ try {
     return `rgb(${c0.map((c, k) => Math.round(c + f * (c1[k] - c))).join(',')})`; };
   const hi = D.dist_max;
   $('bar').style.background = `linear-gradient(to right, ${Array.from({ length: 21 }, (_, i) => rgb(i / 20)).join(', ')})`;
-  // colour bar in degrees only (2026-12-02, user: "color only has degree unit, not radian")
-  $('ticks').innerHTML = Array.from({ length: 5 }, (_, i) => `<span>${deg(hi * i / 4).toFixed(0)}&deg;</span>`).join('');
+  // colour bar in degrees only (2026-12-02, user: "color only has degree unit, not radian"); ticks at 10, 30, 50 degrees (user asked
+  // for 20/40/60, then "10 30 50" once told that the bar ends at the largest distance, 58.7 deg, which it still does)
+  const TICKS = [10, 30, 50];
+  if (!(deg(hi) > Math.max(...TICKS))) throw new Error(`the colour bar ends at ${deg(hi).toFixed(1)}°, below its ${Math.max(...TICKS)}° tick`);
+  $('ticks').innerHTML = TICKS.map(t => `<span style="left:${(100 * t / deg(hi)).toFixed(3)}%">${t}&deg;</span>`).join('');
 
-  // ---- left: the map (equal scale, padded square; PCA axes labelled, a scale bar in rad)
+  // ---- left: the map (equal scale, padded; the viewBox takes the panel's aspect ratio from pose_map.css: 4 / 3 since 2026-12-02,
+  // user: "too many blank space between above caption and figure")
+  const ar = getComputedStyle($('map')).aspectRatio, AR = ar.match(/^([\d.]+) \/ ([\d.]+)$/);
+  if (!AR) throw new Error(`#pm-map: aspect-ratio "${ar}" is not "w / h"`);
+  const VH = 1000 * AR[2] / AR[1];
   const xs = P.map(p => p.x), ys = P.map(p => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const span = Math.max(x1 - x0, y1 - y0), PAD = 50, S = (1000 - 2 * PAD) / span, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const X = p => 500 + (p.x - cx) * S, Y = p => 500 - (p.y - cy) * S;
-  const svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
+  const PAD = 40, S = Math.min((1000 - 2 * PAD) / (x1 - x0), (VH - 2 * PAD) / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const X = p => 500 + (p.x - cx) * S, Y = p => VH / 2 - (p.y - cy) * S;
+  const svg = $('svg'), NS = 'http://www.w3.org/2000/svg'; svg.setAttribute('viewBox', `0 0 1000 ${VH}`);
   const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
     if (text != null) e.textContent = text; svg.appendChild(e); return e; };
-  // view.json switches (2026-12-02, user: "remove all legend in the leftmost figure"): map_axes = the PC axis labels + scale bar
-  // on the map, map_legend = the colour bar + checkboxes under it; both false now
+  // view.json switches: map_axes = the PC axis labels + scale bar on the map (off since 2026-12-02, user: "remove all legend in the
+  // leftmost figure"); map_legend = the compact legend under the map (back on 2026-12-02, user: "keep color bar on left side")
   for (const k of ['map_legend', 'map_axes']) if (typeof VW[k] !== 'boolean') throw new Error(`view.json: "${k}" must be true or false`);
   if (!VW.map_legend) $('legend').style.display = 'none';
   if (VW.map_axes) {
     const ax = { fill: '#50646b', 'font-size': 24, 'font-family': 'Inter, Segoe UI, Arial, sans-serif', 'pointer-events': 'none' };
-    mk('text', { ...ax, x: 976, y: 972, 'text-anchor': 'end' }, 'PC 1 →'); mk('text', { ...ax, x: 26, y: 44 }, '↑ PC 2');
+    mk('text', { ...ax, x: 976, y: VH - 28, 'text-anchor': 'end' }, 'PC 1 →'); mk('text', { ...ax, x: 26, y: 44 }, '↑ PC 2');
     const L = [2, 1, 0.5, 0.2, 0.1, 0.05].find(v => v * S <= 0.2 * (1000 - 2 * PAD));
-    if (L == null) throw new Error(`no scale-bar length for a span of ${span}`);
-    const xb = 40, yb = 950;
+    if (L == null) throw new Error(`no scale-bar length for a map ${(x1 - x0).toFixed(3)} rad wide`);
+    const xb = 40, yb = VH - 50;
     mk('line', { x1: xb, y1: yb, x2: xb + L * S, y2: yb, stroke: '#50646b', 'stroke-width': 3 });
     for (const x of [xb, xb + L * S]) mk('line', { x1: x, y1: yb - 8, x2: x, y2: yb + 8, stroke: '#50646b', 'stroke-width': 3 });
     mk('text', { ...ax, x: xb + L * S / 2, y: yb - 14, 'text-anchor': 'middle' }, `${L} rad`);
   }
   const order = [...P.keys()].sort((a, b) => ((P[a].k === 0) - (P[b].k === 0)) || (P[a].d - P[b].d));
-  const dots = [], rings = [];
   for (const i of order) {
     const p = P[i];
-    if (p.k === 0) rings.push(mk('circle', { cx: X(p), cy: Y(p), r: 11, fill: 'none', stroke: '#172c32', 'stroke-width': 2, 'pointer-events': 'none' }));
-    const c = mk('circle', { cx: X(p), cy: Y(p), r: p.k === 0 ? 8.5 : 5, fill: rgb(p.d / hi), stroke: '#ffffff', 'stroke-width': p.k === 0 ? 2.5 : 1.2 });
-    c.dataset.i = i; dots.push(c);
+    if (p.k === 0) mk('circle', { cx: X(p), cy: Y(p), r: 11, fill: 'none', stroke: '#172c32', 'stroke-width': 2, 'pointer-events': 'none' });
+    mk('circle', { cx: X(p), cy: Y(p), r: p.k === 0 ? 8.5 : 5, fill: rgb(p.d / hi), stroke: '#ffffff', 'stroke-width': p.k === 0 ? 2.5 : 1.2 });
   }
   const ring = stroke => mk('circle', { r: 15, fill: 'none', stroke, 'stroke-width': 4, 'pointer-events': 'none', style: 'display:none' });
   const hoverRing = ring('#172c32'), pinRing = ring('#b95b23');
-  // one checkbox per legend group (2026-12-02, user: "merge this two, call it negative"): data.json kinds carry a group ('valid' or
-  // 'negative'); a group's checkbox shows / hides all its kinds; its count is their sum
-  const visible = {}, groups = {};
-  for (const k of Object.keys(D.kinds)) { const g = D.kinds[k].group; if (!g) throw new Error(`data.json kind ${k}: no group`); (groups[g] = groups[g] || { kinds: [], n: 0 }).kinds.push(k); visible[k] = true; }
-  for (const p of P) groups[D.kinds[p.k].group].n++;
-  $('kinds').innerHTML = Object.entries(groups).filter(([, G]) => G.n).map(([g, G]) => {
-    const lab = TX.kinds[g]; if (lab == null) throw new Error(`text.json kinds: no label for ${g}`);
-    const sw = g === 'valid' ? `<svg width="18" height="18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#172c32" stroke-width="1.5"/><circle cx="9" cy="9" r="5.5" fill="${rgb(0)}" stroke="#fff" stroke-width="1.5"/></svg>`
-      : '<svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="#9aa5ad"/></svg>';            // grey: a negative's colour is its distance
-    return `<label><input type="checkbox" data-g="${g}" checked>${sw}${lab} <span class="pm-n">${G.n.toLocaleString('en')}</span></label>`;
-  }).join('');
-  for (const cb of $('kinds').querySelectorAll('input')) cb.onchange = () => {
-    for (const k of groups[cb.dataset.g].kinds) visible[k] = cb.checked;
-    for (const c of dots) c.style.display = visible[P[+c.dataset.i].k] ? '' : 'none';
-    for (const r of rings) r.style.display = visible[0] ? '' : 'none';
-    if (pinned >= 0 && !visible[P[pinned].k]) { pinned = -1; place(pinRing, -1); }
-  };
+  // the legend's plausible-pose dot: drawn like the map's valid grasps, in their fixed colour (user 2026-12-02: "have a fix color point
+  // legend to show plausible poses"); a negative's colour is read off the bar. No checkboxes, no counts (user: "should be compact")
+  if (typeof TX.kinds.valid !== 'string') throw new Error('text.json kinds: no label for valid');
+  $('key').innerHTML = `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#172c32" stroke-width="1.2"/><circle cx="7" cy="7" r="4.6" fill="${rgb(0)}" stroke="#fff" stroke-width="1.2"/></svg>`;
+  $('key').append(TX.kinds.valid);
 
   // ---- shared 3-D set-up: transparent canvas (the page background shows), filmic tone mapping, key / fill / rim lights on the camera
   function viewer(el, fov) {
@@ -130,7 +124,7 @@ try {
     const dir = new THREE.Vector3(...VW.direction).normalize(), tgt = centre.clone().addScaledVector(new THREE.Vector3(...VW.target_offset), radius);
     H.cam.position.copy(tgt).addScaledVector(dir, VW.distance * fit()); H.ctl.target.copy(tgt); H.ctl.update();
   }
-  resetView(); $('reset').onclick = resetView;
+  resetView();
   $('view').addEventListener('keydown', ev => {                    // V: the current view in view.json's terms
     if (ev.key !== 'v' && ev.key !== 'V') return;
     const off = H.cam.position.clone().sub(H.ctl.target), dir = off.clone().normalize(), t = H.ctl.target.clone().sub(centre).divideScalar(radius), r4 = v => +v.toFixed(4);
@@ -159,7 +153,7 @@ try {
   function nearest(ev) {
     const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
     const lim = 12 / (svg.getBoundingClientRect().width / 1000); let best = -1, bd = lim * lim;
-    P.forEach((p, i) => { if (!visible[p.k]) return; const dx = X(p) - q.x, dy = Y(p) - q.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = i; } });
+    P.forEach((p, i) => { const dx = X(p) - q.x, dy = Y(p) - q.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = i; } });
     return best;
   }
   const tip = $('tip');
