@@ -38,7 +38,7 @@ figcaption{font-size:.92rem;color:var(--muted);line-height:1.55}
 main > .section-card + .section-card,
 main > #applications,
 main > #applications + .section-card { margin-top:var(--card-gap); }
-.leadfigure { margin:0 auto 2.5rem; }
+.leadfigure { margin:var(--card-gap) auto 2.5rem; }
 .project-teaser { margin:0 auto clamp(1.6rem, 4vw, 3rem); }
 .section-card h2, #applications h2 { text-align:center; }
 #applications { padding-top:clamp(.75rem, 2vw, 1.5rem); }
