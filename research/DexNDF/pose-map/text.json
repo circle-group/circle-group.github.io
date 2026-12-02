@@ -1,0 +1,21 @@
+{
+ "_note": "All sentences on the page come from this file (the authors' own words). Replace every [YOUR TEXT: ...]. Keys in 'formats' are label templates: {i}, {n}, {sigma}, {h}, {d}, {deg} are filled in by the page.",
+ "title": "[YOUR TEXT: page title]",
+ "intro": "[YOUR TEXT: what this map shows - dots, colours, layout - and how to read it]",
+ "back_link": "← DexNDF",
+ "legend_title": "[YOUR TEXT: colour bar caption (real distance to the nearest valid grasp, rad)]",
+ "view_hint": "[YOUR TEXT: how to use the 3-D view, e.g. hover / tap a dot; drag to turn]",
+ "reset_button": "Reset view",
+ "credits": "[YOUR TEXT: credits - Inspire hand visual meshes: dex-urdf (MIT); camera mesh: OakInk; grasps: DexManipNet]",
+ "kinds": {
+  "valid": "Valid grasps",
+  "noise_exp": "Negatives, noise σ {sigma}",
+  "noise_exp_large": "Negatives, noise σ {sigma}"
+ },
+ "formats": {
+  "valid": "Valid grasp {i} of {n} · real distance 0",
+  "negative": "Negative {i} · noise σ {sigma}, h = {h} rad · real distance {d} rad ({deg}°)",
+  "tip_valid": "Valid grasp {i}",
+  "tip_negative": "Negative {i} · {d} rad ({deg}°)"
+ }
+}
