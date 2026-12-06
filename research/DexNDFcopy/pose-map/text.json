@@ -1,0 +1,15 @@
+{
+  "_note": "Text labels and templates for the interactive DexNDF Manifold & Tempered Posterior Explorer.",
+  "legend_title": "Continuous warped PCA neural distance field f_Φ(x | O, e)",
+  "kinds": {
+    "valid": "Zero-level set S_e(O)"
+  },
+  "formats": {
+    "valid": "On-manifold grasp #{i} of {n} · d = 0.0°",
+    "negative": "Off-manifold pose · geodesic distance d = {deg}°",
+    "interpolated": "3-NN geodesic pose · d = {deg}° ({rad} rad) · e^(−βd) = {weight}",
+    "tip_valid": "Grasp #{i} · 0.0°",
+    "tip_negative": "d = {deg}°"
+  },
+  "caption": "Interactive manifold slice and tempered posterior explorer. Left: pullback-warped continuous neural distance field f_Φ(x | O, e) for the Inspire hand on the camera object; moving the cursor continuously interpolates the 3D hand from the 3 nearest configurations on (S¹)^J × SE(3) and traces the steepest-descent projection path toward S_e(O). Middle: real-time 3D hand–object configuration (drag to orbit). Right: interactive tempered posterior μ_β(dx) = p_β(x) dvol_M(x) on the torus; increasing β concentrates probability mass from multimodal exploration onto the global zero-level mode x^★ ∈ S_e(O)."
+}
