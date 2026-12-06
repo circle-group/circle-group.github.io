@@ -1,0 +1,18 @@
+{
+ "_note": "Default 3-D view. direction = from the scene centre towards the camera (object frame, +Z up); distance = multiple of the distance that fits the scene's bounding sphere; target_offset = shift of the orbit centre in scene radii; fov in degrees; grasp = the valid grasp shown first. Press V over the 3-D view to print the current values, then paste them here. map_legend: the compact legend under the map, plausible-pose dot + colour bar (user 2026-12-02: \"keep color bar on left side\"); map_axes: the PC axis labels + scale bar on it (off; user 2026-12-02: \"remove all legend in the leftmost figure\").",
+ "direction": [
+  0.7615,
+  0.6429,
+  0.0831
+ ],
+ "distance": 0.65,
+ "target_offset": [
+  0.0435,
+  -0.0515,
+  0.0
+ ],
+ "fov": 35,
+ "grasp": 0,
+ "map_legend": true,
+ "map_axes": false
+}

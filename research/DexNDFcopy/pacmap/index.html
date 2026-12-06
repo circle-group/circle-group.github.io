@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DexNDF PaCMAP</title>
+<!-- Review page (not linked from the DexNDF page), built by robot_handf/viz/pacmap/website/make_pacmap_subpage.py. -->
+<script type="importmap">{ "imports": { "three": "../pose-map/lib/three.module.js" } }</script>
+<style>
+  :root { --ink: #172c32; --muted: #50646b; --line: #d6e2e0; }
+  body { margin: 0; background: #ffffff; color: var(--ink); font: 15px/1.5 Inter, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px; }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  @media (max-width: 760px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  .panel { min-width: 0; }
+  .box { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; }
+  #svg { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
+  #view canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+  #view:focus { outline: none; }
+  .below { margin-top: 6px; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+  #bar { height: 8px; border-radius: 4px; }
+  #ticks { position: relative; height: calc(3px + 1.3em); font-variant-numeric: tabular-nums; }
+  #ticks span { position: absolute; top: 0; padding-top: 3px; line-height: 1.3; transform: translateX(-50%); }
+  #ticks span::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 3px; background: currentColor; }
+  #cap { min-height: 2.9em; }
+  #tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px;
+         font-size: .78rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); display: none; white-space: nowrap; z-index: 2; }
+  #err { color: #b00020; white-space: pre-wrap; font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="panels">
+    <div class="panel">
+      <div class="box" id="map"><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg><div id="tip"></div></div>
+      <div class="below"><div id="bar"></div><div id="ticks"></div><div>real distance to the nearest grasp (deg); grasps ringed</div></div>
+    </div>
+    <div class="panel">
+      <div class="box" id="view" tabindex="0"></div>
+      <div class="below" id="cap"></div>
+    </div>
+  </div>
+  <div id="err"></div>
+</main>
+<script type="module" src="pacmap_view.js?v=04b81738"></script>
+</body>
+</html>
