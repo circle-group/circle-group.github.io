@@ -25,7 +25,7 @@ try {
   const TX = await (await get('text.json')).json();
   for (const k of ['caption_html', 'field', 'torus', 'formats']) if (!(k in TX)) throw new Error(`text.json: no "${k}"`);
   const FT = TX.field;
-  for (const k of ['title', 'distance', 'posterior', 'pose_title', 'status_valid', 'status_off', 'badge_valid', 'badge_off', 'project', 'weights', 'pin', 'pinned',
+  for (const k of ['title', 'distance', 'posterior', 'pose_title', 'status_valid', 'status_off', 'badge_valid', 'badge_off', 'project',
     'key', 'posterior_ticks', 'object', 'hand']) if (!(k in FT)) throw new Error(`text.json field: no "${k}"`);
   $('caption').innerHTML = TX.caption_html;                        // the page's own text.json: bold lead, italic Left / Middle / Right
   $('field-title').textContent = FT.title; $('pose-title').textContent = FT.pose_title; $('project').textContent = FT.project;

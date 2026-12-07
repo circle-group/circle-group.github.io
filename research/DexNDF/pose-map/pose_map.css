@@ -23,8 +23,10 @@
 /* compact legend under the map, one line (user 2026-12-02: "keep color bar on left side ... have a fix color point legend to show
    plausible poses, should be compact"): the plausible-pose dot, then the colour bar with ticks at 10, 30, 50 degrees */
 #pose-map #pm-legend { display: flex; align-items: flex-start; gap: 12px; }
-#pose-map #pm-key { display: inline-flex; align-items: center; gap: 5px; height: 1.45em; white-space: nowrap; }
-#pose-map .pm-scale { flex: 1; min-width: 0; padding-top: calc(.725em - 4px); }      /* bar centred on the key's line */
+/* The first line under each panel is 1.7rem high with its content centred (the torus slider row's height), so the legend's bar,
+   the object / hand dropdowns and the beta slider sit at one height (user 2026-12-07: "these height are not consistent") */
+#pose-map #pm-key { display: inline-flex; align-items: center; gap: 5px; height: 1.7rem; white-space: nowrap; }
+#pose-map .pm-scale { flex: 1; min-width: 0; padding-top: calc(.85rem - 4px); }      /* the 8px bar centred on that line */
 #pose-map #pm-bar { height: 8px; border-radius: 4px; }
 #pose-map #pm-ticks { position: relative; height: calc(3px + 1.3em); font-variant-numeric: tabular-nums; }
 #pose-map #pm-ticks span { position: absolute; top: 0; padding-top: 3px; line-height: 1.3; transform: translateX(-50%); }
@@ -33,10 +35,18 @@
                     box-shadow: 0 2px 8px rgba(0, 0, 0, .08); display: none; white-space: nowrap; z-index: 2; }
 /* ---- the contour field and its 3-D view (2026-12-07, user: "put the contour field to the main page now"): the PaCMAP review
    page's viewer in this figure; the look of its controls follows the authors' research/DexNDFcopy page */
-#pose-map .pm-choose { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 12px; align-items: center; }
-#pose-map .pm-choose label { display: inline-flex; gap: 8px; align-items: center; font-size: .8rem; color: var(--pm-muted); }
-#pose-map .pm-choose select { font: inherit; font-size: .85rem; color: var(--pm-ink); padding: 4px 10px; border: 1px solid #c8d7d4; border-radius: 8px;
-                              background: #fff; cursor: pointer; min-width: 8em; }
+/* object / hand dropdowns under the 3-D view: the pill look of the beta presets (.pm-chip), with a small arrow */
+#pose-map .pm-choose { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; min-height: 1.7rem; }
+#pose-map .pm-choose label { display: inline-flex; align-items: center; gap: .4rem; font-size: .73rem; color: var(--pm-muted); }
+#pose-map .pm-choose select {
+  appearance: none; -webkit-appearance: none; font: inherit; font-size: .72rem; font-weight: 600; color: var(--pm-ink); cursor: pointer;
+  border: 1px solid #cfe0de; border-radius: 999px; padding: .12rem 1.35rem .12rem .6rem; min-width: 5.4rem;
+  background: #f6faf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23172c32' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .5rem center;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+#pose-map .pm-choose select:hover { background-color: var(--pm-soft); border-color: #8fb4af; }
+#pose-map .pm-choose select:focus-visible { outline: 2px solid var(--pm-warm); outline-offset: 2px; }
+#pose-map .pm-choose select:disabled { opacity: .55; cursor: default; }
 #pose-map .pm-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 #pose-map .pm-seg { display: inline-flex; padding: 2px; border: 1px solid #c8d7d4; border-radius: 999px; background: #f1f5f6; white-space: nowrap; }
 #pose-map .pm-seg button { font: inherit; font-size: .74rem; line-height: 1.3; border: 0; background: transparent; color: var(--pm-ink); padding: 1px 9px; border-radius: 999px; cursor: pointer; }
@@ -46,7 +56,6 @@
 #pose-map #pm-badge { left: 8px; background: #fff; border: 1px solid var(--pm-line); color: var(--pm-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
 #pose-map #pm-project { right: 8px; background: #22343b; border: 1px solid #22343b; color: #fff; font-weight: 600; cursor: pointer; }
 #pose-map #pm-project:hover { background: var(--pm-accent); border-color: var(--pm-accent); }
-#pose-map #pm-extra { display: none; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }
 /* ---- right panel: the interactive tempered posterior on the torus (2026-12-07, user: "include the interactivative torus from
    .../research/DexNDFcopy ... to replace that torus placeholder"). The rules below the head are the authors' DexNDFcopy rules, unchanged. */
 #pose-map .pm-torus-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }   /* level with .pm-head */

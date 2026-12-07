@@ -73,12 +73,15 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
   // choose, the object with auto switch the first available allegro object"). The chosen view (Dots / Field / Field · contours) is kept.
   const objs = [...new Set(IX.entries.map(e => e.object))], hands = [...new Set(IX.entries.map(e => e.hand))];
   const pair = (o, h) => IX.entries.find(x => x.object === o && x.hand === h);
+  const go = e => { if (!e) throw new Error('no such object / hand entry'); for (const c of $('choose').querySelectorAll('select, button')) c.disabled = true; open(e.key, mode); };
+  const toObject = o => go(pair(o, E.hand) || IX.entries.find(x => x.object === o)), toHand = h => go(pair(E.object, h) || IX.entries.find(x => x.hand === h));
+  // (2026-12-07: pill buttons instead of the dropdowns were tried on the DexNDF figure and rejected, user: "it should still be a
+  // dropdown menu to select the hand and object"; there the two dropdowns sit under the 3-D view, styled as pills by that page's CSS)
   $('choose').innerHTML =
     `<label>${LB.object} <select id="${PFX}selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
     `<label>${LB.hand} <select id="${PFX}selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
-  const go = e => { if (!e) throw new Error('no such object / hand entry'); $('selobj').disabled = $('selhand').disabled = true; open(e.key, mode); };
-  $('selobj').onchange = ev => go(pair(ev.target.value, E.hand) || IX.entries.find(x => x.object === ev.target.value));
-  $('selhand').onchange = ev => go(pair(E.object, ev.target.value) || IX.entries.find(x => x.hand === ev.target.value));
+  $('selobj').onchange = ev => toObject(ev.target.value);
+  $('selhand').onchange = ev => toHand(ev.target.value);
   const [D, FD, TX, VW, HM] = await Promise.all([E.points, E.field, '../pose-map/text.json', E.view, E.hand_manifest].map(get));
   const P = D.points, NV = D.n_valid, J = D.visuals.length;
   const NJ = FD.q[0].length;                                          // joint count of the hand (12 Inspire, 16 Allegro)
@@ -432,8 +435,9 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
     const valid = cur.d < 1e-9, zero = deg(cur.d) < 0.5, v = { ...vals(valid ? P[cur.g] : null, cur.d), deg0: Math.round(deg(cur.d)) };
     $('cap').textContent = LB.status_off ? fill(zero ? LB.status_valid : LB.status_off, v) : fill(valid ? TX.formats.valid : TX.formats.negative, v);
     $('badge').textContent = fill(zero ? LB.badge_valid : LB.badge_off, v);
-    $('weights').textContent = cur.ws ? fill(LB.weights, { w: [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') }) : '';
-    $('pinstate').textContent = sPinned ? LB.pinned : LB.pin;
+    // the weights / pin line under the 3-D view is optional (the DexNDF figure has none: user 2026-12-07, "delete these")
+    if ($o('weights')) $o('weights').textContent = cur.ws ? fill(LB.weights, { w: [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') }) : '';
+    if ($o('pinstate')) $o('pinstate').textContent = sPinned ? LB.pinned : LB.pin;
   }
   function overlay() {
     const sx = X(cur), sy = Y(cur);
@@ -526,7 +530,7 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
     gDots.style.display = m === 'dots' ? '' : 'none'; gField.style.display = m === 'field' ? '' : 'none'; gStyle.style.display = m === 'style' ? '' : 'none';
     cv.style.display = m === 'style' ? 'block' : 'none';
     svg.setAttribute('viewBox', m === 'style' ? VB.join(' ') : `0 0 1000 ${VH}`);
-    for (const [id, disp] of [['seg', 'inline-flex'], ['key', 'inline-flex'], ['badge', 'block'], ['project', 'block'], ['extra', 'flex']]) $(id).style.display = m === 'style' ? disp : 'none';
+    for (const [id, disp] of [['seg', 'inline-flex'], ['key', 'inline-flex'], ['badge', 'block'], ['project', 'block'], ['extra', 'flex']]) if (id !== 'extra' || $o(id)) $(id).style.display = m === 'style' ? disp : 'none';
     if (anim) { cancelAnimationFrame(anim); anim = null; }
     pinned = null; hovered = null; sPinned = false; place(pinRing, null); place(hoverRing, null); tip.style.display = 'none';
     if (m === 'style') { restyle(); if (gStart < 0) throw new Error('no grasp on the field'); atGrasp(gStart); }
