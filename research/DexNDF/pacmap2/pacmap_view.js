@@ -480,7 +480,7 @@ try {
   const g0 = P.findIndex(p => p.k === 0 && p.i === VW.grasp);
   if (g0 < 0) throw new Error(`view.json grasp ${VW.grasp}: no such grasp`);
   show({ kind: 'dot', i: g0 });
-  const v0 = new URL(location.href).searchParams.get('view');
-  if (v0 && v0 !== 'field') setMode(v0);
+  // the page opens on the contour map (2026-12-07, user: "push this to the website, use contour map"; before: Field); ?view= picks another
+  setMode(new URL(location.href).searchParams.get('view') || 'style');
   window.pacmapReady = true;
 } catch (e) { const el = document.getElementById('err'); if (el) el.textContent = String(e && e.stack || e); throw e; }
