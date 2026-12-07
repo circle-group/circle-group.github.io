@@ -29,5 +29,29 @@
   "aria": "Interactive 3D torus showing tempered posterior probability density and samples",
   "aria_beta": "Inverse temperature beta equals {beta}",
   "aria_presets": "Inverse temperature presets"
- }
+ },
+ "field": {
+  "_note": "labels of the contour field and its 3-D view, as on the authors' research/DexNDFcopy page; {deg0} = distance in whole degrees, {w} = the 3 weights",
+  "title": "Continuous Distance Field",
+  "distance": "Distance",
+  "posterior": "Posterior",
+  "pose_title": "3D Hand–Object Pose",
+  "status_valid": "Valid grasp · 0°",
+  "status_off": "Distance: {deg0}°",
+  "badge_valid": "Plausible grasp (0°)",
+  "badge_off": "Off-manifold · {deg0}°",
+  "project": "Project Pose",
+  "weights": "3-NN weights: {w}",
+  "pin": "Click map to pin",
+  "pinned": "Pinned · click to unpin",
+  "key": "Plausible grasps",
+  "posterior_ticks": [
+   "Low",
+   "0.5",
+   "Peak"
+  ],
+  "object": "Object",
+  "hand": "Hand"
+ },
+ "caption_html": "<strong>Interactive distance field and tempered posterior.</strong> <em>Left:</em> Continuous warped PCA distance field for the Inspire hand on the camera object; hovering anywhere interpolates the 3D hand from the 3 nearest poses and traces the steepest-descent path toward plausible grasps. <em>Middle:</em> Real-time 3D hand–object configuration. <em>Right:</em> Tempered posterior measure on the torus controlled by inverse temperature β, transitioning from multimodal exploration to concentration around the global mode <b>x</b><sup>★</sup>."
 }
