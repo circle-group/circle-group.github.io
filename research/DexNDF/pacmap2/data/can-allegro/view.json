@@ -1,9 +1,9 @@
 {
  "_note": "automatic default (make_pacmap_subpage.py --view auto): side view of hand and object, +up as given",
  "direction": [
-  -0.3864,
+  -0.9039,
   0.2988,
-  -0.8726
+  -0.306
  ],
  "distance": 0.75,
  "target_offset": [

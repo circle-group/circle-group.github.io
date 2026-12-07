@@ -448,6 +448,10 @@ try {
   $('beta').value = betaToSlider(beta).toFixed(2);
   $('beta').addEventListener('input', () => { beta = sliderToBeta(parseFloat($('beta').value)); restyle(); });
   for (const b of document.querySelectorAll('#betarow button[data-beta]')) b.onclick = () => { beta = parseFloat(b.dataset.beta); $('beta').value = betaToSlider(beta).toFixed(2); restyle(); };
+  // test hook: over a grid of map positions, how many blended poses have their nearest grasp off the field (must be 0 after
+  // make_pacmap_subpage.py --drop_off_field)
+  window.pacmapOffArrow = (n = 60) => { let inside = 0, off = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const loc = locate(vx0 + (i + 0.5) * (vx1 - vx0) / n, vy0 + (j + 0.5) * (vy1 - vy0) / n); if (!loc) continue; inside++; if (!onArea.has(blend(...loc).g)) off++; } return [inside, off]; };
   window.pacmapStyle = () => ({ mode, colourMode, beta, pinned: sPinned, moving: !!anim, d: cur && cur.d, g: cur && cur.g, x: cur && cur.x, y: cur && cur.y, startDot, grid: [GW, GH], zoom: 1 / Z });
 
   // ---- the three views; ?view=dots|field|style opens one, and the object / hand links keep it
