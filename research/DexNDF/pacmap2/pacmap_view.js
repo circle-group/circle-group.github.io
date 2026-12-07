@@ -22,6 +22,8 @@ const deg = r => r * 180 / Math.PI;
 //   opt.view     the view to open (default 'style', the contour map); opt.show: the entry key to open (default: the first)
 //   opt.url      false: the page's address is left alone; otherwise ?show= / ?view= / ?lines= are read and show / view kept in it
 //   opt.labels   wording overrides (the DexNDF figure passes its text.json "field" block)
+//   opt.chooser  'select' (default: two dropdowns) or 'chips': one pill button per object and per hand, class opt.chipClass
+//                (the DexNDF figure, user 2026-12-07: "put this to bottom, similar style as beta=1 beta=6 beta=20")
 //   opt.beta     a function giving the posterior's beta when the page has its own beta control elsewhere (the DexNDF figure: the
 //                torus panel's slider, as on the DexNDFcopy page); the page then has no #betarow and calls current().setBeta(b)
 // The Distance / Posterior choice and beta are kept when the object / hand changes.
@@ -73,12 +75,21 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
   // choose, the object with auto switch the first available allegro object"). The chosen view (Dots / Field / Field · contours) is kept.
   const objs = [...new Set(IX.entries.map(e => e.object))], hands = [...new Set(IX.entries.map(e => e.hand))];
   const pair = (o, h) => IX.entries.find(x => x.object === o && x.hand === h);
-  $('choose').innerHTML =
-    `<label>${LB.object} <select id="${PFX}selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
-    `<label>${LB.hand} <select id="${PFX}selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
-  const go = e => { if (!e) throw new Error('no such object / hand entry'); $('selobj').disabled = $('selhand').disabled = true; open(e.key, mode); };
-  $('selobj').onchange = ev => go(pair(ev.target.value, E.hand) || IX.entries.find(x => x.object === ev.target.value));
-  $('selhand').onchange = ev => go(pair(E.object, ev.target.value) || IX.entries.find(x => x.hand === ev.target.value));
+  const go = e => { if (!e) throw new Error('no such object / hand entry'); for (const c of $('choose').querySelectorAll('select, button')) c.disabled = true; open(e.key, mode); };
+  const toObject = o => go(pair(o, E.hand) || IX.entries.find(x => x.object === o)), toHand = h => go(pair(E.object, h) || IX.entries.find(x => x.hand === h));
+  if (opt.chooser === 'chips') {
+    const chip = (kind, v, on) => `<button type="button" class="${opt.chipClass || 'chip'}" data-${kind}="${v}" aria-pressed="${on}">${v}</button>`;
+    $('choose').innerHTML =
+      `<div class="${PFX}choose-row" role="group" aria-label="${LB.object}"><span class="${PFX}choose-label">${LB.object}</span>${objs.map(o => chip('obj', o, o === E.object)).join('')}</div>` +
+      `<div class="${PFX}choose-row" role="group" aria-label="${LB.hand}"><span class="${PFX}choose-label">${LB.hand}</span>${hands.map(h => chip('hand', h, h === E.hand)).join('')}</div>`;
+    for (const c of $('choose').querySelectorAll('button')) c.onclick = () => { if (c.getAttribute('aria-pressed') === 'true') return; if (c.dataset.obj) toObject(c.dataset.obj); else toHand(c.dataset.hand); };
+  } else if (!opt.chooser || opt.chooser === 'select') {
+    $('choose').innerHTML =
+      `<label>${LB.object} <select id="${PFX}selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
+      `<label>${LB.hand} <select id="${PFX}selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
+    $('selobj').onchange = ev => toObject(ev.target.value);
+    $('selhand').onchange = ev => toHand(ev.target.value);
+  } else throw new Error(`chooser "${opt.chooser}"`);
   const [D, FD, TX, VW, HM] = await Promise.all([E.points, E.field, '../pose-map/text.json', E.view, E.hand_manifest].map(get));
   const P = D.points, NV = D.n_valid, J = D.visuals.length;
   const NJ = FD.q[0].length;                                          // joint count of the hand (12 Inspire, 16 Allegro)
