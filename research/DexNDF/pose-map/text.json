@@ -10,5 +10,24 @@
   "tip_valid": "Valid grasp {i}",
   "tip_negative": "Negative sample · {deg}°"
  },
- "caption": "The PCA visualization (left) for plausible poses and negative samples for Inspire hand on camera object, with corresponding hand-object mesh (middle). The right hand side shows how inverse temperature influences the tempered posterior on the torus."
+ "caption": "The PCA visualization (left) for plausible poses and negative samples for Inspire hand on camera object, with corresponding hand-object mesh (middle). The right hand side shows how inverse temperature influences the tempered posterior on the torus.",
+ "torus": {
+  "_note": "the torus panel's labels, as on the authors' research/DexNDFcopy page (2026-12-07)",
+  "title": "Tempered Posterior",
+  "beta": "β = {beta}",
+  "presets": [
+   1,
+   6,
+   20
+  ],
+  "regimes": {
+   "exploration": "Exploration",
+   "tempered": "Tempered",
+   "concentrated": "Concentrated"
+  },
+  "stat": "2nd mode {mode}% · support {support}%",
+  "aria": "Interactive 3D torus showing tempered posterior probability density and samples",
+  "aria_beta": "Inverse temperature beta equals {beta}",
+  "aria_presets": "Inverse temperature presets"
+ }
 }

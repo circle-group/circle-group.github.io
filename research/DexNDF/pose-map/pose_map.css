@@ -1,6 +1,6 @@
 /* DexNDF pose map (robot_handf/viz/pacmap/website): three panels with no card or background, like the teaser video and figure;
    stacked on narrow screens. Everything is scoped to #pose-map so the project page's own styles are untouched. */
-#pose-map { --pm-ink: #172c32; --pm-muted: #50646b; --pm-line: #d6e2e0; --pm-soft: #eff6f4;
+#pose-map { --pm-ink: #172c32; --pm-muted: #50646b; --pm-line: #d6e2e0; --pm-soft: #eff6f4; --pm-accent: #0b6b63; --pm-warm: #b95b23;
             max-width: 1100px; margin: clamp(1.15rem, 3vw, 2.25rem) auto 0; padding: 0; }
 /* Each panel spans the same three rows (caption above, square, controls below) through a subgrid, so the squares stay level
    however many lines each caption takes (user 2026-12-02: captions above the panels, only the figure caption below). */
@@ -32,7 +32,224 @@
                     box-shadow: 0 2px 8px rgba(0, 0, 0, .08); display: none; white-space: nowrap; z-index: 2; }
 #pose-map #pm-viewdump { display: none; position: absolute; left: 8px; right: 8px; bottom: 8px; background: #fff; border: 1px solid var(--pm-line); border-radius: 8px;
                          padding: 6px 8px; font: .72rem/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; z-index: 2; }
-#pose-map .pm-torus { display: flex; align-items: center; justify-content: center; }
-#pose-map .pm-torus img { width: 94%; height: auto; display: block; }
+/* ---- right panel: the interactive tempered posterior on the torus (2026-12-07, user: "include the interactivative torus from
+   .../research/DexNDFcopy ... to replace that torus placeholder"). The rules below the head are the authors' DexNDFcopy rules, unchanged. */
+#pose-map .pm-torus-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+#pose-map #pm-torus canvas { position: absolute; inset: 0; cursor: grab; }
+#pose-map #pm-torus canvas:active { cursor: grabbing; }
+#pose-map .pm-chip:focus-visible { outline: 2px solid var(--pm-warm); outline-offset: 2px; }
+#pose-map .pm-substatus {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.79rem;
+  color: var(--pm-muted);
+  white-space: nowrap;
+}
+
+#pose-map #pm-torus:focus {
+  outline: none;
+}
+
+#pose-map #pm-view:focus-visible,
+#pose-map #pm-torus:focus-visible {
+  outline: 2px solid var(--pm-warm);
+  outline-offset: -2px;
+}
+
+#pose-map .pm-torus-pin {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.12s linear;
+}
+
+#pose-map .pm-torus-pin .pm-pin-lbl {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+#pose-map .pm-torus-pin .pm-pin-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.2px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+}
+
+#pose-map .pm-torus-pin.suboptimal .pm-pin-dot {
+  width: 10px;
+  height: 10px;
+  border: 1.8px solid #334155;
+}
+
+#pose-map .pm-beta-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+#pose-map .pm-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+#pose-map .pm-slider-label {
+  font-weight: 620;
+  color: var(--pm-ink);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 4.1rem;
+}
+
+#pose-map input[type="range"].pm-slider {
+  --slider-track-size: 0.42rem;
+  --slider-thumb-size: 1.08rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #cbd8da;
+  --slider-fill-color: #0b6b63;
+  --slider-thumb-color: #0b6b63;
+  --slider-direction: to right;
+  --attr-min: attr(min type(<number>), 0);
+  --attr-max: attr(max type(<number>), 100);
+  --control-value: attr(value type(<number>), 44.5);
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.7rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#pose-map input[type="range"].pm-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  #pose-map input[type="range"].pm-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+#pose-map input[type="range"].pm-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+#pose-map input[type="range"].pm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+
+#pose-map input[type="range"].pm-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+#pose-map input[type="range"].pm-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+#pose-map input[type="range"].pm-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+
+#pose-map input[type="range"].pm-slider:focus-visible {
+  outline: 2px solid var(--pm-warm);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+#pose-map .pm-presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+#pose-map .pm-chip-group {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+#pose-map .pm-chip {
+  appearance: none;
+  border: 1px solid #cfe0de;
+  background: #f6faf9;
+  color: var(--pm-ink);
+  border-radius: 999px;
+  padding: 0.12rem 0.52rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#pose-map .pm-chip:hover {
+  background: var(--pm-soft);
+  border-color: #8fb4af;
+}
+
+#pose-map .pm-chip[aria-pressed="true"] {
+  background: var(--pm-accent);
+  border-color: var(--pm-accent);
+  color: #ffffff;
+}
+
+#pose-map .pm-measure-stat {
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pm-muted);
+}
 #pose-map figcaption { text-align: center; max-width: 830px; margin: .85rem auto 0; font-size: .92rem; color: var(--pm-muted); line-height: 1.55; }
 #pose-map #pm-err { color: #b00020; white-space: pre-wrap; font-size: .8rem; }

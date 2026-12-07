@@ -8,7 +8,7 @@
 <title>DexNDF · Object-Aware Geometric Dexterous Hand Priors</title>
 <link rel="stylesheet" href="style.css?v=teaser-caption-1">
 <!-- pose-map-head:begin -->
-<link rel="stylesheet" href="pose-map/pose_map.css?v=9a694771">
+<link rel="stylesheet" href="pose-map/pose_map.css?v=c5e218fe">
 <script type="importmap">{ "imports": { "three": "./pose-map/lib/three.module.js" } }</script>
 <!-- pose-map-head:end -->
 <script defer src="page.js?v=project-teaser-1"></script>
@@ -76,14 +76,31 @@
       <div class="pm-above" id="pm-cap"></div>
       <div class="pm-square" id="pm-view" tabindex="0"><div id="pm-viewdump"></div></div>
     </div>
+    <!-- right: the interactive tempered posterior on the torus, ported from the authors' research/DexNDFcopy page (2026-12-07) -->
     <div class="pm-panel">
-      <div class="pm-square pm-torus"><img id="pm-torus-img" alt="" width="663" height="485"></div>
+      <div class="pm-above pm-torus-head"><span id="pm-torus-title"></span><span class="pm-substatus" id="pm-torus-regime"></span></div>
+      <div class="pm-square" id="pm-torus" tabindex="0">
+        <div class="pm-torus-pin" id="pm-lbl-m1"><span class="pm-pin-lbl"><b>x</b><sup>&#9733;</sup></span><span class="pm-pin-dot"></span></div>
+        <div class="pm-torus-pin suboptimal" id="pm-lbl-m2"><span class="pm-pin-lbl"><b>x</b>&prime;</span><span class="pm-pin-dot"></span></div>
+      </div>
+      <div class="pm-below">
+        <div class="pm-beta-controls">
+          <div class="pm-slider-row">
+            <label for="pm-beta-slider" class="pm-slider-label" id="pm-beta-val"></label>
+            <input type="range" id="pm-beta-slider" class="pm-slider" min="0" max="100" step="0.5" value="44.5">
+          </div>
+          <div class="pm-presets">
+            <div class="pm-chip-group" role="group" id="pm-beta-chips"></div>
+            <span class="pm-measure-stat" id="pm-measure-stat"></span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <figcaption id="pm-caption"></figcaption>
   <div id="pm-err"></div>
 </figure>
-<script type="module" src="pose-map/pose_map.js?v=9a694771"></script>
+<script type="module" src="pose-map/pose_map.js?v=c5e218fe"></script>
 <!-- pose-map:end -->
 <section id="applications"><div id="demos">
 <h2>Applications</h2>
