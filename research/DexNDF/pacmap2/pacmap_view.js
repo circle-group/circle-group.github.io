@@ -23,16 +23,17 @@ try {
   const E = IX.entries.find(e => e.key === want) || IX.entries[0];
   if (!E) throw new Error('data/index.json: no entries');
   // two dropdowns (2026-12-07, user: "can we have two dropdown button, one is object and another is hand"; before: two rows of
-  // buttons). Choosing an object keeps the hand when that pair exists, else takes the object's first hand; a hand the shown object
-  // does not have is listed but disabled. The chosen view (Dots / Field / Field · contours) is kept.
+  // buttons). Choosing an object keeps the hand when that pair exists, else takes the object's first hand; choosing a hand keeps
+  // the object when that pair exists, else goes to the first object that hand has (user: "you should can choose allegro, just if you
+  // choose, the object with auto switch the first available allegro object"). The chosen view (Dots / Field / Field · contours) is kept.
   const objs = [...new Set(IX.entries.map(e => e.object))], hands = [...new Set(IX.entries.map(e => e.hand))];
   const pair = (o, h) => IX.entries.find(x => x.object === o && x.hand === h);
   $('choose').innerHTML =
     `<label>Object <select id="selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
-    `<label>Hand <select id="selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}${pair(E.object, h) ? '' : ' disabled'}>${h}${pair(E.object, h) ? '' : ` (not for ${E.object})`}</option>`).join('')}</select></label>`;
+    `<label>Hand <select id="selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
   const go = e => { if (!e) throw new Error('no such object / hand entry'); const u = new URL(location.href); u.searchParams.set('show', e.key); u.searchParams.set('view', mode); location.href = u.pathname + u.search; };
   $('selobj').onchange = ev => go(pair(ev.target.value, E.hand) || IX.entries.find(x => x.object === ev.target.value));
-  $('selhand').onchange = ev => go(pair(E.object, ev.target.value));
+  $('selhand').onchange = ev => go(pair(E.object, ev.target.value) || IX.entries.find(x => x.hand === ev.target.value));
   const [D, FD, TX, VW, HM] = await Promise.all([E.points, E.field, '../pose-map/text.json', E.view, E.hand_manifest].map(get));
   const P = D.points, NV = D.n_valid, J = D.visuals.length;
   const NJ = FD.q[0].length;                                          // joint count of the hand (12 Inspire, 16 Allegro)
