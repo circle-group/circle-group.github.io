@@ -7,6 +7,7 @@
    "points": "data/camera-inspire/points.json",
    "field": "data/camera-inspire/field.json",
    "field_png": "data/camera-inspire/field.png",
+   "field_values": "data/camera-inspire/field_values.bin",
    "hand_manifest": "../pose-map/data/hand/manifest.json",
    "hand_dir": "../pose-map/data/hand/",
    "mesh": "../pose-map/data/object_vc.json",
@@ -19,6 +20,7 @@
    "points": "data/can-inspire/points.json",
    "field": "data/can-inspire/field.json",
    "field_png": "data/can-inspire/field.png",
+   "field_values": "data/can-inspire/field_values.bin",
    "hand_manifest": "../pose-map/data/hand/manifest.json",
    "hand_dir": "../pose-map/data/hand/",
    "mesh": "data/can-inspire/object.json",
@@ -31,34 +33,24 @@
    "points": "data/can-allegro/points.json",
    "field": "data/can-allegro/field.json",
    "field_png": "data/can-allegro/field.png",
+   "field_values": "data/can-allegro/field_values.bin",
    "hand_manifest": "data/hands/allegro/manifest.json",
    "hand_dir": "data/hands/allegro/",
    "mesh": "data/can-allegro/object.json",
    "view": "data/can-allegro/view.json"
   },
   {
-   "key": "box-inspire",
-   "object": "Box",
-   "hand": "Inspire",
-   "points": "data/box-inspire/points.json",
-   "field": "data/box-inspire/field.json",
-   "field_png": "data/box-inspire/field.png",
-   "hand_manifest": "../pose-map/data/hand/manifest.json",
-   "hand_dir": "../pose-map/data/hand/",
-   "mesh": "data/box-inspire/object.json",
-   "view": "data/box-inspire/view.json"
-  },
-  {
-   "key": "box-allegro",
-   "object": "Box",
+   "key": "bottle-allegro",
+   "object": "Bottle",
    "hand": "Allegro",
-   "points": "data/box-allegro/points.json",
-   "field": "data/box-allegro/field.json",
-   "field_png": "data/box-allegro/field.png",
+   "points": "data/bottle-allegro/points.json",
+   "field": "data/bottle-allegro/field.json",
+   "field_png": "data/bottle-allegro/field.png",
+   "field_values": "data/bottle-allegro/field_values.bin",
    "hand_manifest": "data/hands/allegro/manifest.json",
    "hand_dir": "data/hands/allegro/",
-   "mesh": "data/box-allegro/object.json",
-   "view": "data/box-allegro/view.json"
+   "mesh": "data/bottle-allegro/object.json",
+   "view": "data/bottle-allegro/view.json"
   }
  ]
 }
