@@ -46,7 +46,6 @@
 #pose-map #pm-badge { left: 8px; background: #fff; border: 1px solid var(--pm-line); color: var(--pm-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
 #pose-map #pm-project { right: 8px; background: #22343b; border: 1px solid #22343b; color: #fff; font-weight: 600; cursor: pointer; }
 #pose-map #pm-project:hover { background: var(--pm-accent); border-color: var(--pm-accent); }
-#pose-map #pm-extra { display: none; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }
 /* ---- right panel: the interactive tempered posterior on the torus (2026-12-07, user: "include the interactivative torus from
    .../research/DexNDFcopy ... to replace that torus placeholder"). The rules below the head are the authors' DexNDFcopy rules, unchanged. */
 #pose-map .pm-torus-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }   /* level with .pm-head */

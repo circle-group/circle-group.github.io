@@ -432,8 +432,9 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
     const valid = cur.d < 1e-9, zero = deg(cur.d) < 0.5, v = { ...vals(valid ? P[cur.g] : null, cur.d), deg0: Math.round(deg(cur.d)) };
     $('cap').textContent = LB.status_off ? fill(zero ? LB.status_valid : LB.status_off, v) : fill(valid ? TX.formats.valid : TX.formats.negative, v);
     $('badge').textContent = fill(zero ? LB.badge_valid : LB.badge_off, v);
-    $('weights').textContent = cur.ws ? fill(LB.weights, { w: [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') }) : '';
-    $('pinstate').textContent = sPinned ? LB.pinned : LB.pin;
+    // the weights / pin line under the 3-D view is optional (the DexNDF figure has none: user 2026-12-07, "delete these")
+    if ($o('weights')) $o('weights').textContent = cur.ws ? fill(LB.weights, { w: [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') }) : '';
+    if ($o('pinstate')) $o('pinstate').textContent = sPinned ? LB.pinned : LB.pin;
   }
   function overlay() {
     const sx = X(cur), sy = Y(cur);
@@ -526,7 +527,7 @@ async function mountEntry(opt, wantKey, wantView, open, init) {
     gDots.style.display = m === 'dots' ? '' : 'none'; gField.style.display = m === 'field' ? '' : 'none'; gStyle.style.display = m === 'style' ? '' : 'none';
     cv.style.display = m === 'style' ? 'block' : 'none';
     svg.setAttribute('viewBox', m === 'style' ? VB.join(' ') : `0 0 1000 ${VH}`);
-    for (const [id, disp] of [['seg', 'inline-flex'], ['key', 'inline-flex'], ['badge', 'block'], ['project', 'block'], ['extra', 'flex']]) $(id).style.display = m === 'style' ? disp : 'none';
+    for (const [id, disp] of [['seg', 'inline-flex'], ['key', 'inline-flex'], ['badge', 'block'], ['project', 'block'], ['extra', 'flex']]) if (id !== 'extra' || $o(id)) $(id).style.display = m === 'style' ? disp : 'none';
     if (anim) { cancelAnimationFrame(anim); anim = null; }
     pinned = null; hovered = null; sPinned = false; place(pinRing, null); place(hoverRing, null); tip.style.display = 'none';
     if (m === 'style') { restyle(); if (gStart < 0) throw new Error('no grasp on the field'); atGrasp(gStart); }
