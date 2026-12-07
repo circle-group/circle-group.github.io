@@ -1,0 +1,64 @@
+{
+ "entries": [
+  {
+   "key": "camera-inspire",
+   "object": "Camera",
+   "hand": "Inspire",
+   "points": "data/camera-inspire/points.json",
+   "field": "data/camera-inspire/field.json",
+   "field_png": "data/camera-inspire/field.png",
+   "hand_manifest": "../pose-map/data/hand/manifest.json",
+   "hand_dir": "../pose-map/data/hand/",
+   "mesh": "../pose-map/data/object_vc.json",
+   "view": "../pose-map/view.json"
+  },
+  {
+   "key": "can-inspire",
+   "object": "Can",
+   "hand": "Inspire",
+   "points": "data/can-inspire/points.json",
+   "field": "data/can-inspire/field.json",
+   "field_png": "data/can-inspire/field.png",
+   "hand_manifest": "../pose-map/data/hand/manifest.json",
+   "hand_dir": "../pose-map/data/hand/",
+   "mesh": "data/can-inspire/object.json",
+   "view": "data/can-inspire/view.json"
+  },
+  {
+   "key": "can-allegro",
+   "object": "Can",
+   "hand": "Allegro",
+   "points": "data/can-allegro/points.json",
+   "field": "data/can-allegro/field.json",
+   "field_png": "data/can-allegro/field.png",
+   "hand_manifest": "data/hands/allegro/manifest.json",
+   "hand_dir": "data/hands/allegro/",
+   "mesh": "data/can-allegro/object.json",
+   "view": "data/can-allegro/view.json"
+  },
+  {
+   "key": "box-inspire",
+   "object": "Box",
+   "hand": "Inspire",
+   "points": "data/box-inspire/points.json",
+   "field": "data/box-inspire/field.json",
+   "field_png": "data/box-inspire/field.png",
+   "hand_manifest": "../pose-map/data/hand/manifest.json",
+   "hand_dir": "../pose-map/data/hand/",
+   "mesh": "data/box-inspire/object.json",
+   "view": "data/box-inspire/view.json"
+  },
+  {
+   "key": "box-allegro",
+   "object": "Box",
+   "hand": "Allegro",
+   "points": "data/box-allegro/points.json",
+   "field": "data/box-allegro/field.json",
+   "field_png": "data/box-allegro/field.png",
+   "hand_manifest": "data/hands/allegro/manifest.json",
+   "hand_dir": "data/hands/allegro/",
+   "mesh": "data/box-allegro/object.json",
+   "view": "data/box-allegro/view.json"
+  }
+ ]
+}
