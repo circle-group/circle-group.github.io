@@ -459,7 +459,7 @@ try {
   // while this loads its data)
   // The field's Posterior colours use the torus panel's beta (one slider for both, as on that page)
   const { mount } = await import(new URL('../pacmap2/pacmap_view.js' + (VER ? `?v=${VER}` : ''), BASE).href);
-  const field = await mount({ prefix: 'pm-', views: ['style'], url: false, labels: FT, beta: () => currentBeta, chooser: 'chips', chipClass: 'pm-chip' });
+  const field = await mount({ prefix: 'pm-', views: ['style'], url: false, labels: FT, beta: () => currentBeta });
   onBeta = b => { const v = field.current(); if (v) v.setBeta(b); };
   window.poseMapField = field;
   window.poseMapReady = true;
