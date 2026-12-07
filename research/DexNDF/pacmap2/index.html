@@ -59,7 +59,7 @@
   <div class="choose" id="choose"></div>
   <div class="panels">
     <div class="panel">
-      <div class="modes"><button type="button" data-mode="dots">Dots</button><button type="button" data-mode="field" class="on">Field</button><button type="button" data-mode="style">Field &middot; contours</button>
+      <div class="modes" id="modes"><button type="button" data-mode="dots">Dots</button><button type="button" data-mode="field" class="on">Field</button><button type="button" data-mode="style">Field &middot; contours</button>
         <span class="seg" id="seg"><button type="button" data-colour="distance" aria-pressed="true">Distance</button><button type="button" data-colour="posterior" aria-pressed="false">Posterior</button></span></div>
       <div class="box" id="map"><canvas id="fieldcv"></canvas><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg><div id="tip"></div></div>
       <div class="below"><div id="legend"><span id="key"></span><div class="scale"><div id="bar"></div><div id="ticks"></div></div></div><div id="barlabel"></div>
@@ -75,6 +75,6 @@
   </div>
   <div id="err"></div>
 </main>
-<script type="module" src="pacmap_view.js?v=319f20ac"></script>
+<script type="module">import { mount } from './pacmap_view.js?v=252126a4'; mount();</script>
 </body>
 </html>

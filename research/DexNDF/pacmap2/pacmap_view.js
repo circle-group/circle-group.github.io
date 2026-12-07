@@ -11,16 +11,61 @@ import { OrbitControls } from '../pose-map/lib/OrbitControls.js';
 const BASE = new URL('.', import.meta.url);
 const VER = new URL(import.meta.url).searchParams.get('v');
 const at = u => { const x = new URL(u, BASE); if (VER) x.searchParams.set('v', VER); return x; };
-const $ = id => { const e = document.getElementById(id); if (!e) throw new Error(`#${id} is missing in the page`); return e; };
 const get = async u => { const r = await fetch(at(u)); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => { if (!(k in v)) throw new Error(`text.json: {${k}} has no value in "${s}"`); return v[k]; });
 const deg = r => r * 180 / Math.PI;
-try {
+
+// mount(opt) puts the viewer into a page (2026-12-07: also the DexNDF main page's figure, user: "put the contour field to the main
+// page now"; before, this file was the pacmap2 page's own top-level script):
+//   opt.prefix   id prefix of the page's elements ('' on pacmap2, 'pm-' in the DexNDF figure)
+//   opt.views    which of 'dots', 'field', 'style' the page offers (default all three)
+//   opt.view     the view to open (default 'style', the contour map); opt.show: the entry key to open (default: the first)
+//   opt.url      false: the page's address is left alone; otherwise ?show= / ?view= / ?lines= are read and show / view kept in it
+//   opt.labels   wording overrides (the DexNDF figure passes its text.json "field" block)
+//   opt.beta     a function giving the posterior's beta when the page has its own beta control elsewhere (the DexNDF figure: the
+//                torus panel's slider, as on the DexNDFcopy page); the page then has no #betarow and calls current().setBeta(b)
+// The Distance / Posterior choice and beta are kept when the object / hand changes.
+// Choosing another object / hand rebuilds the viewer in place (no page load): the old one is torn down first (WebGL context,
+// listeners, render loop), then the new entry is loaded.
+export async function mount(opt = {}) {
+  const PFX = opt.prefix || '', useUrl = opt.url !== false;
+  const params = () => new URL(location.href).searchParams;
+  let live = null, busy = false;
+  async function open(key, view) {
+    if (busy) return;
+    busy = true; window.pacmapReady = false;
+    try {
+      const keep = live ? live.state() : {};
+      if (live) { live.destroy(); live = null; }
+      live = await mountEntry(opt, key, view, open, keep);
+      if (useUrl) { const u = new URL(location.href); u.searchParams.set('show', live.key); u.searchParams.set('view', live.view()); history.replaceState(null, '', u); }
+      window.pacmapReady = true;
+    } catch (e) { const x = document.getElementById(PFX + 'err'); if (x) x.textContent = String(e && e.stack || e); throw e; }
+    finally { busy = false; }
+  }
+  await open(useUrl ? params().get('show') || opt.show : opt.show, (useUrl && params().get('view')) || opt.view || 'style');
+  return { open, current: () => live };
+}
+
+async function mountEntry(opt, wantKey, wantView, open, init) {
+  const PFX = opt.prefix || '', useUrl = opt.url !== false, VIEWS = opt.views || ['dots', 'field', 'style'];
+  if (!VIEWS.length || VIEWS.some(v => !['dots', 'field', 'style'].includes(v))) throw new Error(`views ${JSON.stringify(VIEWS)}`);
+  const $ = id => { const e = document.getElementById(PFX + id); if (!e) throw new Error(`#${PFX}${id} is missing in the page`); return e; };
+  const $o = id => document.getElementById(PFX + id);
+  const ac = new AbortController(), sig = { signal: ac.signal }, cleanup = [];
+  let alive = true;
+  const destroy = () => { if (!alive) return; alive = false; ac.abort(); for (const f of cleanup.reverse()) { try { f(); } catch (e) { console.error(e); } } };
+  // wording: the pacmap2 page's own; a page may pass others (opt.labels)
+  const LB = Object.assign({ object: 'Object', hand: 'Hand', key: 'Plausible grasps', badge_valid: 'Plausible grasp (0°)', badge_off: 'Off-manifold · {deg0}°',
+    weights: 'Blend weights: {w}', pin: 'Click map to pin', pinned: 'Pinned · click to unpin', posterior_ticks: ['Low', '0.5', 'Peak'],
+    status_valid: null, status_off: null,           // the line over the 3-D view in the contour view; null = text.json formats
+    bar_distance: 'true distance of the blended pose to its nearest grasp (deg; slightly blurred); lines every 15 deg',
+    bar_lines: ', of the field smoothed over {n} dot spacings', bar_posterior: 'relative posterior density exp(-beta x distance), distance in rad' }, opt.labels || {});
+  try {
   // entries (2026-12-06, user: "can you have a object chooising bar, and add can object?"): data/index.json lists object x hand
   // entries; ?show=<key> picks one (default: the first); the dropdowns lead to the others
   const IX = await get('data/index.json');
-  const want = new URL(location.href).searchParams.get('show');
-  const E = IX.entries.find(e => e.key === want) || IX.entries[0];
+  const E = IX.entries.find(e => e.key === wantKey) || IX.entries[0];
   if (!E) throw new Error('data/index.json: no entries');
   // two dropdowns (2026-12-07, user: "can we have two dropdown button, one is object and another is hand"; before: two rows of
   // buttons). Choosing an object keeps the hand when that pair exists, else takes the object's first hand; choosing a hand keeps
@@ -29,9 +74,9 @@ try {
   const objs = [...new Set(IX.entries.map(e => e.object))], hands = [...new Set(IX.entries.map(e => e.hand))];
   const pair = (o, h) => IX.entries.find(x => x.object === o && x.hand === h);
   $('choose').innerHTML =
-    `<label>Object <select id="selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
-    `<label>Hand <select id="selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
-  const go = e => { if (!e) throw new Error('no such object / hand entry'); const u = new URL(location.href); u.searchParams.set('show', e.key); u.searchParams.set('view', mode); location.href = u.pathname + u.search; };
+    `<label>${LB.object} <select id="${PFX}selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
+    `<label>${LB.hand} <select id="${PFX}selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
+  const go = e => { if (!e) throw new Error('no such object / hand entry'); $('selobj').disabled = $('selhand').disabled = true; open(e.key, mode); };
   $('selobj').onchange = ev => go(pair(ev.target.value, E.hand) || IX.entries.find(x => x.object === ev.target.value));
   $('selhand').onchange = ev => go(pair(E.object, ev.target.value) || IX.entries.find(x => x.hand === ev.target.value));
   const [D, FD, TX, VW, HM] = await Promise.all([E.points, E.field, '../pose-map/text.json', E.view, E.hand_manifest].map(get));
@@ -67,7 +112,7 @@ try {
     $('bar').style.background = `linear-gradient(to right, ${Array.from({ length: 41 }, (_, i) => f(i / 40)).join(', ')})`;
     const kept = []; for (const tk of ticks) if (!kept.length || tk[1] - kept[kept.length - 1][1] >= 0.08) kept.push(tk);   // no crowded labels
     $('ticks').innerHTML = kept.map(([t, pos]) => `<span style="left:${(100 * pos).toFixed(3)}%${pos < 0.02 ? ';transform:none' : ''}">${t}&deg;</span>`).join('');
-    $('barlabel').textContent = label;
+    if ($o('barlabel')) $o('barlabel').textContent = label;
   }
 
   // ---- left: the map (equal scale, padded, 4:3)
@@ -80,14 +125,15 @@ try {
   const mk = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); parent.appendChild(e); return e; };
   const gField = mk('g', {}), gDots = mk('g', { style: 'display:none' });   // Field is the default view (user 2026-12-06)
   const [ex0, ex1, ey0, ey1] = FD.extent;
-  mk('image', { href: at(E.field_png).href, x: X({ x: ex0 }), y: Y({ y: ey1 }), width: (ex1 - ex0) * SC, height: (ey1 - ey0) * SC,
+  cleanup.push(() => { svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 1000 ${VH}`); });
+  if (VIEWS.includes('field')) mk('image', { href: at(E.field_png).href, x: X({ x: ex0 }), y: Y({ y: ey1 }), width: (ex1 - ex0) * SC, height: (ey1 - ey0) * SC,
     preserveAspectRatio: 'none', 'pointer-events': 'none' }, gField);
   // only the grasps on the field's area (corners of its triangles; user 2026-12-06: "can you remove the out of field points?")
   const onArea = new Set(FD.tri);
-  P.slice(0, NV).forEach((p, i) => { if (onArea.has(i)) mk('circle', { cx: X(p), cy: Y(p), r: 6, fill: '#1b1b1b', 'pointer-events': 'none' }, gField); });
+  if (VIEWS.includes('field')) P.slice(0, NV).forEach((p, i) => { if (onArea.has(i)) mk('circle', { cx: X(p), cy: Y(p), r: 6, fill: '#1b1b1b', 'pointer-events': 'none' }, gField); });
   window.pacmapFieldGrasps = [NV, P.slice(0, NV).filter((_, i) => onArea.has(i)).length];
   const order = [...P.keys()].sort((a, b) => ((P[a].k === 0) - (P[b].k === 0)) || (P[a].d - P[b].d));
-  for (const i of order) {
+  for (const i of VIEWS.includes('dots') ? order : []) {
     const p = P[i];
     if (p.k === 0) mk('circle', { cx: X(p), cy: Y(p), r: 11, fill: 'none', stroke: '#172c32', 'stroke-width': 2, 'pointer-events': 'none' }, gDots);
     mk('circle', { cx: X(p), cy: Y(p), r: p.k === 0 ? 8.5 : 5, fill: turbo(p.d / hi), stroke: '#ffffff', 'stroke-width': p.k === 0 ? 2.5 : 1.2 }, gDots);
@@ -156,7 +202,10 @@ try {
   scene.add(cam);
   const ctl = new OrbitControls(cam, r.domElement);
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!(w > 0 && h > 0)) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  new ResizeObserver(resize).observe(el); resize();
+  const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  cleanup.push(() => { ro.disconnect(); ctl.dispose();
+    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of o.material ? [].concat(o.material) : []) { if (m.map) m.map.dispose(); m.dispose(); } });
+    r.dispose(); r.forceContextLoss(); r.domElement.remove(); });
   const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   // the object: vertex-coloured (the figure's camera) or textured (e.g. the HOT3D Can)
   const O = await get(E.mesh), nv = O.vertices;
@@ -194,7 +243,7 @@ try {
   const centre = box.getCenter(new THREE.Vector3()), radius = box.getSize(new THREE.Vector3()).length() / 2;
   const dir = new THREE.Vector3(...VW.direction).normalize(), tgt = centre.clone().addScaledVector(new THREE.Vector3(...VW.target_offset), radius);
   cam.position.copy(tgt).addScaledVector(dir, VW.distance * radius / Math.sin(VW.fov * Math.PI / 360)); ctl.target.copy(tgt); ctl.update();
-  (function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
+  (function loop() { if (!alive) return; requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
 
   // ---- hover / click -> the 3-D view
   let mode = 'field', shown = null, pinned = null, hovered = null;
@@ -227,6 +276,7 @@ try {
   }
   const xyOf = tg => tg.kind === 'dot' ? [X(P[tg.i]), Y(P[tg.i])] : [X({ x: tg.x }), Y({ y: tg.y })];
   const tip = $('tip');
+  cleanup.push(() => { tip.style.display = 'none'; });
   svg.addEventListener('pointermove', ev => {
     if (mode === 'style') return styleMove(ev);
     const tg = target(ev), ps = tg && poseOf(tg); hovered = ps ? tg : null; place(hoverRing, hovered && xyOf(tg));
@@ -235,10 +285,10 @@ try {
     tip.textContent = fill(ps.valid ? TX.formats.tip_valid : TX.formats.tip_negative, vals(ps.p, ps.d));
     tip.style.display = ''; tip.style.left = Math.max(0, Math.min(rc.width - tip.offsetWidth - 4, ev.clientX - rc.left + 14)) + 'px'; tip.style.top = (ev.clientY - rc.top + 14) + 'px';
     if (!pinned) show(tg);
-  });
-  svg.addEventListener('pointerleave', () => { hovered = null; tip.style.display = 'none'; place(hoverRing, null); });
+  }, sig);
+  svg.addEventListener('pointerleave', () => { hovered = null; tip.style.display = 'none'; place(hoverRing, null); }, sig);
   svg.addEventListener('click', ev => { if (mode === 'style') return styleClick(ev); const tg = hovered || target(ev); if (!tg || !poseOf(tg)) return;
-    pinned = pinned && JSON.stringify(pinned) === JSON.stringify(tg) ? null : tg; place(pinRing, pinned && xyOf(pinned)); shown = null; show(tg); });
+    pinned = pinned && JSON.stringify(pinned) === JSON.stringify(tg) ? null : tg; place(pinRing, pinned && xyOf(pinned)); shown = null; show(tg); }, sig);
   // ---- third view "Field · contours" (2026-12-07, user: "you saw dexndf copy's way to do the visualization of the pca? can we use
   // similar style to try our current pacmap2?"; chose "Real distance, his look", every part of that style, "Only where points
   // exist", "New view in pacmap2, local"). The Field view's numbers (field_values.bin: the blended pose's true distance, as
@@ -275,7 +325,9 @@ try {
   const LUT = { distance: lut(turboRGB), posterior: lut(torusRGB) };
   const cv = $('fieldcv'), cctx = cv.getContext('2d'); cv.width = GW; cv.height = GH; const cimg = cctx.createImageData(GW, GH);
   Object.assign(cv.style, { left: `${100 * (fbx0 - VB[0]) / VB[2]}%`, top: `${100 * (fby0 - VB[1]) / VB[3]}%`, width: `${100 * (fbx1 - fbx0) / VB[2]}%`, height: `${100 * (fby1 - fby0) / VB[3]}%` });
-  let colourMode = 'distance', beta = 6;
+  let colourMode = init.colour || 'distance', beta = opt.beta ? opt.beta() : init.beta || 6;
+  const betaRow = $o('betarow');                                     // absent when the page drives beta itself (opt.beta)
+  if (!betaRow !== !!opt.beta) throw new Error('give either the #betarow controls or opt.beta, not both / neither');
   function paint() {
     const px = cimg.data, L = LUT[colourMode], dist = colourMode === 'distance';
     for (let i = 0; i < GW * GH; i++) { const k = 3 * Math.round(1023 * clamp01(dist ? tDist(VAL[i]) : tPost(VAL[i], beta)));
@@ -289,7 +341,7 @@ try {
   // The lines are drawn from a smoothed copy of the values (the colours are not): the real distance varies from dot to dot, so its
   // own level lines break into hundreds of small loops. Gaussian over the area, sigma = LINE_SMOOTH x the median spacing of the
   // dots (?lines=<number> tries another; 0 = the values as coloured).
-  const LINE_SMOOTH = (() => { const v = new URL(location.href).searchParams.get('lines'); if (v === null) return 5; const n = Number(v);
+  const LINE_SMOOTH = (() => { const v = useUrl ? new URL(location.href).searchParams.get('lines') : null; if (v === null) return 5; const n = Number(v);
     if (!(n >= 0 && n <= 20)) throw new Error(`?lines=${v}: a number of dot spacings, 0..20`); return n; })();
   const dotStep = (() => { const nn = P.map((p, i) => { let b = Infinity; for (let k = 0; k < P.length; k++) { if (k === i) continue; const dd = (P[k].x - p.x) ** 2 + (P[k].y - p.y) ** 2; if (dd < b) b = dd; } return Math.sqrt(b); }).sort((a, b) => a - b);
     return nn[Math.floor(nn.length / 2)]; })();
@@ -355,13 +407,11 @@ try {
     const dist = colourMode === 'distance', f = dist ? turboRGB : torusRGB, ink = dist ? '255,255,255' : '15,23,42';
     paint();
     $('bar').style.background = `linear-gradient(to right, ${Array.from({ length: 41 }, (_, i) => css(f(i / 40))).join(', ')})`;
-    const ticks = dist ? TICKS_DEG.map(t => [`${t}&deg;`, tDist(rad(t))]) : [['Low', 0.04], ['0.5', Math.pow(0.5, 0.65)], ['Peak', 0.94]];
+    const ticks = dist ? TICKS_DEG.map(t => [`${t}&deg;`, tDist(rad(t))]) : [[LB.posterior_ticks[0], 0.04], [LB.posterior_ticks[1], Math.pow(0.5, 0.65)], [LB.posterior_ticks[2], 0.94]];
     $('ticks').innerHTML = ticks.map(([t, pos]) => `<span style="left:${(100 * pos).toFixed(3)}%${pos < 0.02 ? ';transform:none' : ''}">${t}</span>`).join('');
     $('key').innerHTML = `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="${dist ? css(turboRGB(0)) : '#ffffff'}" stroke="${dist ? '#ffffff' : '#0f172a'}" stroke-width="1.6"/>`
-      + (dist ? '<circle cx="7" cy="7" r="6" fill="none" stroke="#13262c" stroke-width="1.1"/>' : '') + '</svg><span>Plausible grasps</span>';
-    $('barlabel').textContent = dist ? 'true distance of the blended pose to its nearest grasp (deg; slightly blurred); lines every 15 deg'
-      : 'relative posterior density exp(-beta x distance), distance in rad';
-    if (dist && LINE_SMOOTH > 0) $('barlabel').textContent += `, of the field smoothed over ${LINE_SMOOTH} dot spacings`;
+      + (dist ? '<circle cx="7" cy="7" r="6" fill="none" stroke="#13262c" stroke-width="1.1"/>' : '') + `</svg><span>${LB.key}</span>`;
+    if ($o('barlabel')) $o('barlabel').textContent = dist ? LB.bar_distance + (LINE_SMOOTH > 0 ? fill(LB.bar_lines, { n: LINE_SMOOTH }) : '') : LB.bar_posterior;
     cPaths.forEach(p => p.setAttribute('stroke', dist ? 'rgba(255,255,255,0.48)' : 'rgba(15,23,42,0.18)'));
     isoPath.setAttribute('stroke', dist ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.65)');
     triPoly.setAttribute('stroke', `rgba(${ink},0.62)`); tethers.forEach(l => l.setAttribute('stroke', `rgb(${ink})`));
@@ -369,19 +419,21 @@ try {
     arrow.setAttribute('stroke', `rgb(${ink})`); arrow.setAttribute('marker-end', `url(#pm-arrow-${dist ? 'light' : 'dark'})`);
     cursorDot.setAttribute('stroke', dist ? '#ffffff' : '#0f172a');
     marks.forEach(c => { c.setAttribute('fill', dist ? '#081d75' : '#ffffff'); c.setAttribute('stroke', dist ? '#ffffff' : '#0f172a'); });
-    $('betarow').style.display = dist ? 'none' : 'flex';
-    const bt = beta < 10 ? beta.toFixed(1) : String(Math.round(beta)); $('betaval').textContent = `β = ${bt}`;
-    document.querySelectorAll('#betarow button[data-beta]').forEach(b => b.setAttribute('aria-pressed', Math.abs(parseFloat(b.dataset.beta) - beta) < 0.25 ? 'true' : 'false'));
+    if (betaRow) {
+      betaRow.style.display = dist ? 'none' : 'flex';
+      const bt = beta < 10 ? beta.toFixed(1) : String(Math.round(beta)); $('betaval').textContent = `β = ${bt}`;
+      betaRow.querySelectorAll('button[data-beta]').forEach(b => b.setAttribute('aria-pressed', Math.abs(parseFloat(b.dataset.beta) - beta) < 0.25 ? 'true' : 'false'));
+    }
   }
   // state of this view: the pose under the pointer / pin, or the one Project Pose is moving
   let cur = null, sPinned = false, anim = null;                      // cur: {x, y, q, g, W, d, cs, ws}; cs / ws = the 3 blended dots and weights
   const wrapA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   function readout() {
-    const valid = cur.d < 1e-9;
-    $('cap').textContent = fill(valid ? TX.formats.valid : TX.formats.negative, vals(valid ? P[cur.g] : null, cur.d));
-    $('badge').textContent = deg(cur.d) < 0.5 ? 'Plausible grasp (0°)' : `Off-manifold · ${Math.round(deg(cur.d))}°`;
-    $('weights').textContent = cur.ws ? 'Blend weights: ' + [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') : '';
-    $('pinstate').textContent = sPinned ? 'Pinned · click to unpin' : 'Click map to pin';
+    const valid = cur.d < 1e-9, zero = deg(cur.d) < 0.5, v = { ...vals(valid ? P[cur.g] : null, cur.d), deg0: Math.round(deg(cur.d)) };
+    $('cap').textContent = LB.status_off ? fill(zero ? LB.status_valid : LB.status_off, v) : fill(valid ? TX.formats.valid : TX.formats.negative, v);
+    $('badge').textContent = fill(zero ? LB.badge_valid : LB.badge_off, v);
+    $('weights').textContent = cur.ws ? fill(LB.weights, { w: [...cur.ws].sort((a, b) => b - a).map(w => w.toFixed(2)).join(', ') }) : '';
+    $('pinstate').textContent = sPinned ? LB.pinned : LB.pin;
   }
   function overlay() {
     const sx = X(cur), sy = Y(cur);
@@ -446,13 +498,18 @@ try {
     };
     anim = requestAnimationFrame(step);
   };
-  for (const b of document.querySelectorAll('#seg button[data-colour]')) b.onclick = () => {
-    colourMode = b.dataset.colour; document.querySelectorAll('#seg button[data-colour]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); restyle(); };
+  const segBtns = [...$('seg').querySelectorAll('button[data-colour]')];
+  segBtns.forEach(x => x.setAttribute('aria-pressed', x.dataset.colour === colourMode ? 'true' : 'false'));
+  for (const b of segBtns) b.onclick = () => { colourMode = b.dataset.colour; segBtns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); restyle(); };
   const BETA_MIN = 0.5, BETA_MAX = 30;                               // that page's slider: 0..100 -> 0.5..30, logarithmic
   const sliderToBeta = v => BETA_MIN * Math.pow(BETA_MAX / BETA_MIN, clamp01(v / 100)), betaToSlider = b => 100 * Math.log(b / BETA_MIN) / Math.log(BETA_MAX / BETA_MIN);
-  $('beta').value = betaToSlider(beta).toFixed(2);
-  $('beta').addEventListener('input', () => { beta = sliderToBeta(parseFloat($('beta').value)); restyle(); });
-  for (const b of document.querySelectorAll('#betarow button[data-beta]')) b.onclick = () => { beta = parseFloat(b.dataset.beta); $('beta').value = betaToSlider(beta).toFixed(2); restyle(); };
+  cleanup.push(() => { if (anim) cancelAnimationFrame(anim); cv.style.display = 'none'; });
+  const betaBtns = betaRow ? [...betaRow.querySelectorAll('button[data-beta]')] : [];
+  if (betaRow) {
+    $('beta').value = betaToSlider(beta).toFixed(2);
+    $('beta').addEventListener('input', () => { beta = sliderToBeta(parseFloat($('beta').value)); restyle(); }, sig);
+    for (const b of betaBtns) b.onclick = () => { beta = parseFloat(b.dataset.beta); $('beta').value = betaToSlider(beta).toFixed(2); restyle(); };
+  }
   // test hook: over a grid of map positions, how many blended poses have their nearest grasp off the field (must be 0 after
   // make_pacmap_subpage.py --drop_off_field)
   window.pacmapOffArrow = (n = 60) => { let inside = 0, off = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -461,10 +518,11 @@ try {
 
   // ---- the three views; ?view=dots|field|style opens one, and the object / hand dropdowns keep it
   const gStart = (() => { const a = P.findIndex((p, i) => p.k === 0 && p.i === VW.grasp && onArea.has(i)); return a >= 0 ? a : P.findIndex((p, i) => p.k === 0 && onArea.has(i)); })();
+  const modeBtns = $o('modes') ? [...$o('modes').querySelectorAll('button[data-mode]')] : [];   // a page with one view needs no buttons
   function setMode(m) {
-    if (!['dots', 'field', 'style'].includes(m)) throw new Error(`view "${m}"`);
+    if (!VIEWS.includes(m)) throw new Error(`view "${m}" is not one of ${VIEWS}`);
     mode = m;
-    document.querySelectorAll('.modes button[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === m));
+    modeBtns.forEach(x => x.classList.toggle('on', x.dataset.mode === m));
     gDots.style.display = m === 'dots' ? '' : 'none'; gField.style.display = m === 'field' ? '' : 'none'; gStyle.style.display = m === 'style' ? '' : 'none';
     cv.style.display = m === 'style' ? 'block' : 'none';
     svg.setAttribute('viewBox', m === 'style' ? VB.join(' ') : `0 0 1000 ${VH}`);
@@ -472,15 +530,18 @@ try {
     if (anim) { cancelAnimationFrame(anim); anim = null; }
     pinned = null; hovered = null; sPinned = false; place(pinRing, null); place(hoverRing, null); tip.style.display = 'none';
     if (m === 'style') { restyle(); if (gStart < 0) throw new Error('no grasp on the field'); atGrasp(gStart); }
-    else { $('betarow').style.display = 'none'; setBar(m); }
-    const u = new URL(location.href); u.searchParams.set('view', m); history.replaceState(null, '', u);
+    else { if (betaRow) betaRow.style.display = 'none'; setBar(m); }
+    if (useUrl) { const u = new URL(location.href); u.searchParams.set('view', m); history.replaceState(null, '', u); }
   }
-  for (const b of document.querySelectorAll('.modes button[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
+  for (const b of modeBtns) { b.style.display = VIEWS.includes(b.dataset.mode) ? '' : 'none'; b.onclick = () => setMode(b.dataset.mode); }
   setBar('field');
   const g0 = P.findIndex(p => p.k === 0 && p.i === VW.grasp);
   if (g0 < 0) throw new Error(`view.json grasp ${VW.grasp}: no such grasp`);
   show({ kind: 'dot', i: g0 });
   // the page opens on the contour map (2026-12-07, user: "push this to the website, use contour map"; before: Field); ?view= picks another
-  setMode(new URL(location.href).searchParams.get('view') || 'style');
-  window.pacmapReady = true;
-} catch (e) { const el = document.getElementById('err'); if (el) el.textContent = String(e && e.stack || e); throw e; }
+  setMode(VIEWS.includes(wantView) ? wantView : VIEWS.includes('style') ? 'style' : VIEWS[0]);
+  cleanup.push(() => { for (const b of [$('project'), ...segBtns, ...modeBtns, ...betaBtns]) b.onclick = null; });   // no stale handlers while the next entry loads
+  return { key: E.key, view: () => mode, destroy, state: () => ({ colour: colourMode, beta }),
+    setBeta: b => { if (!(b > 0)) throw new Error(`beta ${b}`); beta = b; if (mode === 'style' && colourMode === 'posterior') restyle(); } };
+  } catch (e) { destroy(); throw e; }
+}
