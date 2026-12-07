@@ -17,18 +17,22 @@ const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => { if (!(k in v)) throw 
 const deg = r => r * 180 / Math.PI;
 try {
   // entries (2026-12-06, user: "can you have a object chooising bar, and add can object?"): data/index.json lists object x hand
-  // entries; ?show=<key> picks one (default: the first); the bar links to the others
+  // entries; ?show=<key> picks one (default: the first); the dropdowns lead to the others
   const IX = await get('data/index.json');
   const want = new URL(location.href).searchParams.get('show');
   const E = IX.entries.find(e => e.key === want) || IX.entries[0];
   if (!E) throw new Error('data/index.json: no entries');
-  const linkTo = k => { const u = new URL(location.href); u.searchParams.set('show', k); return u.pathname + u.search; };
+  // two dropdowns (2026-12-07, user: "can we have two dropdown button, one is object and another is hand"; before: two rows of
+  // buttons). Choosing an object keeps the hand when that pair exists, else takes the object's first hand; a hand the shown object
+  // does not have is listed but disabled. The chosen view (Dots / Field / Field · contours) is kept.
   const objs = [...new Set(IX.entries.map(e => e.object))], hands = [...new Set(IX.entries.map(e => e.hand))];
+  const pair = (o, h) => IX.entries.find(x => x.object === o && x.hand === h);
   $('choose').innerHTML =
-    `<div class="group">${objs.map(o => { const e = IX.entries.find(x => x.object === o && x.hand === E.hand) || IX.entries.find(x => x.object === o);
-      return `<a href="${linkTo(e.key)}" class="${o === E.object ? 'on' : ''}">${o}</a>`; }).join('')}</div>` +
-    `<div class="group">${hands.map(h => { const e = IX.entries.find(x => x.object === E.object && x.hand === h);
-      return e ? `<a href="${linkTo(e.key)}" class="${h === E.hand ? 'on' : ''}">${h}</a>` : `<a class="off">${h}</a>`; }).join('')}</div>`;
+    `<label>Object <select id="selobj">${objs.map(o => `<option value="${o}"${o === E.object ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` +
+    `<label>Hand <select id="selhand">${hands.map(h => `<option value="${h}"${h === E.hand ? ' selected' : ''}${pair(E.object, h) ? '' : ' disabled'}>${h}${pair(E.object, h) ? '' : ` (not for ${E.object})`}</option>`).join('')}</select></label>`;
+  const go = e => { if (!e) throw new Error('no such object / hand entry'); const u = new URL(location.href); u.searchParams.set('show', e.key); u.searchParams.set('view', mode); location.href = u.pathname + u.search; };
+  $('selobj').onchange = ev => go(pair(ev.target.value, E.hand) || IX.entries.find(x => x.object === ev.target.value));
+  $('selhand').onchange = ev => go(pair(E.object, ev.target.value));
   const [D, FD, TX, VW, HM] = await Promise.all([E.points, E.field, '../pose-map/text.json', E.view, E.hand_manifest].map(get));
   const P = D.points, NV = D.n_valid, J = D.visuals.length;
   const NJ = FD.q[0].length;                                          // joint count of the hand (12 Inspire, 16 Allegro)
@@ -454,7 +458,7 @@ try {
     const loc = locate(vx0 + (i + 0.5) * (vx1 - vx0) / n, vy0 + (j + 0.5) * (vy1 - vy0) / n); if (!loc) continue; inside++; if (!onArea.has(blend(...loc).g)) off++; } return [inside, off]; };
   window.pacmapStyle = () => ({ mode, colourMode, beta, pinned: sPinned, moving: !!anim, d: cur && cur.d, g: cur && cur.g, x: cur && cur.x, y: cur && cur.y, startDot, grid: [GW, GH], zoom: 1 / Z });
 
-  // ---- the three views; ?view=dots|field|style opens one, and the object / hand links keep it
+  // ---- the three views; ?view=dots|field|style opens one, and the object / hand dropdowns keep it
   const gStart = (() => { const a = P.findIndex((p, i) => p.k === 0 && p.i === VW.grasp && onArea.has(i)); return a >= 0 ? a : P.findIndex((p, i) => p.k === 0 && onArea.has(i)); })();
   function setMode(m) {
     if (!['dots', 'field', 'style'].includes(m)) throw new Error(`view "${m}"`);
@@ -469,7 +473,6 @@ try {
     if (m === 'style') { restyle(); if (gStart < 0) throw new Error('no grasp on the field'); atGrasp(gStart); }
     else { $('betarow').style.display = 'none'; setBar(m); }
     const u = new URL(location.href); u.searchParams.set('view', m); history.replaceState(null, '', u);
-    document.querySelectorAll('#choose a[href]').forEach(a => { const v = new URL(a.href, location.href); v.searchParams.set('view', m); a.setAttribute('href', v.pathname + v.search); });
   }
   for (const b of document.querySelectorAll('.modes button[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
   setBar('field');

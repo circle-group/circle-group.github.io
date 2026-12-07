@@ -49,11 +49,9 @@
   #extra { display: none; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
   .modes button { font: inherit; font-size: .8rem; padding: 3px 12px; border: 1px solid #c8d7d4; border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
   .modes button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .choose { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 16px; align-items: center; }
-  .choose .group { display: flex; gap: 6px; align-items: center; }
-  .choose a { font-size: .8rem; padding: 3px 12px; border: 1px solid #c8d7d4; border-radius: 999px; color: var(--ink); text-decoration: none; }
-  .choose a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .choose a.off { color: #aab6b8; border-style: dashed; pointer-events: none; }
+  .choose { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 16px; align-items: center; }
+  .choose label { display: inline-flex; gap: 8px; align-items: center; font-size: .8rem; color: var(--muted); }
+  .choose select { font: inherit; font-size: .85rem; color: var(--ink); padding: 4px 10px; border: 1px solid #c8d7d4; border-radius: 8px; background: #fff; cursor: pointer; min-width: 9em; }
 </style>
 </head>
 <body>
@@ -77,6 +75,6 @@
   </div>
   <div id="err"></div>
 </main>
-<script type="module" src="pacmap_view.js?v=62db97c8"></script>
+<script type="module" src="pacmap_view.js?v=e96cdb04"></script>
 </body>
 </html>
