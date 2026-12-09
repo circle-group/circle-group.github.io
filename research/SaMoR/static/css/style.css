@@ -774,7 +774,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.qual-pair img {
+.qual-pair :is(img, video) {
   width: 100%;
   height: auto;
   display: block;
@@ -858,7 +858,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   min-height: 0;
 }
 #lightbox.visible .lightbox-inner { transform: scale(1); }
-#lightbox img {
+#lightbox :is(img, video) {
   flex: 0 1 auto;
   /* Force the image to scale up to fill most of the viewport even when the
      source gif is small (e.g., 460-640px). Otherwise the backdrop shows as
@@ -1696,7 +1696,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 .teaser-source {
   flex: 0 0 160px; display: flex; flex-direction: column; align-items: center;
 }
-.teaser-source img { width: 100%; border-radius: 4px; background: #fff; }
+.teaser-source :is(img, video) { width: 100%; border-radius: 4px; background: #fff; }
 .teaser-arrow {
   flex: 0 0 24px; font-size: 1.6em; color: var(--accent); font-weight: 600;
   text-align: center;
@@ -1707,7 +1707,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 .teaser-cell {
   display: flex; flex-direction: column; align-items: center;
 }
-.teaser-cell img { width: 100%; border-radius: 4px; background: #fff; }
+.teaser-cell :is(img, video) { width: 100%; border-radius: 4px; background: #fff; }
 .teaser-overlap { margin-top: -10px; }
 .teaser-caption-cell {
   font-size: .72em; font-weight: 600; color: var(--text-soft);
@@ -1974,7 +1974,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 .pipeline-step {
   flex: 1 1 0; text-align: center; min-width: 0;
 }
-.pipeline-step img {
+.pipeline-step :is(img, video) {
   width: 100%; height: auto; border-radius: 4px;
   background: #fff; max-width: 180px; display: block; margin: 0 auto;
 }
@@ -1997,7 +1997,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   flex: 0 0 150px; background: var(--bg-card); border-radius: 8px;
   padding: 12px; box-shadow: var(--shadow); text-align: center; align-self: center;
 }
-.pipeline-side img { width: 100%; border-radius: 4px; margin: 4px 0 6px; }
+.pipeline-side :is(img, video) { width: 100%; border-radius: 4px; margin: 4px 0 6px; }
 .pipeline-side-label {
   font-size: .68em; font-weight: 700; color: #a8521c;
   text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px;
@@ -2019,7 +2019,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   background: var(--bg-card); border-radius: 8px; padding: 14px 14px 12px;
   box-shadow: var(--shadow);
 }
-.qual-pair img { border-radius: 4px; }  /* override DisPOSE radius:var(--radius) */
+.qual-pair :is(img, video) { border-radius: 4px; }  /* override DisPOSE radius:var(--radius) */
 .qual-pair-title {
   font-size: .92em; font-weight: 700; color: var(--text);
   text-align: center; margin-bottom: 12px;
@@ -2035,7 +2035,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 .qual-half .gif-stack {
   display: flex; flex-direction: column; gap: 2px; width: 100%;
 }
-.qual-half .gif-stack img {
+.qual-half .gif-stack :is(img, video) {
   width: 100%; aspect-ratio: 1 / 1;
   object-fit: contain; object-position: center;
   border-radius: 4px; display: block; background: #fff;
@@ -2078,7 +2078,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;
 }
 .gen-cell { text-align: center; }
-.gen-cell img {
+.gen-cell :is(img, video) {
   width: 100%; border-radius: 4px; display: block; background: #fff;
 }
 .gen-col-label {
@@ -2104,7 +2104,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   display: flex; align-items: center; justify-content: center;
   text-align: center;
 }
-.edit-col img {
+.edit-col :is(img, video) {
   width: 100%; border-radius: 4px; display: block;
   margin-bottom: 4px; background: #fff;
   object-fit: cover;
@@ -2131,7 +2131,7 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
   max-width: 960px;
 }
 .comp-col { flex: 1; text-align: center; min-width: 0; }
-.comp-col img { width: 100%; border-radius: 4px; background: #fff; }
+.comp-col :is(img, video) { width: 100%; border-radius: 4px; background: #fff; }
 .comp-op {
   align-self: center; font-size: 1.8em; color: var(--text-mute);
   flex: 0 0 22px; text-align: center; font-weight: 600;
@@ -2162,3 +2162,13 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 /* Reveal-on-scroll fade-in */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* Video comparisons keep the image layout and load on entering the viewport. */
+.motion-video { display: block; max-width: 100%; height: auto; cursor: zoom-in; }
+.motion-video:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.motion-controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.motion-controls button { font: inherit; font-size: .75rem; color: var(--text-soft); background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.motion-controls button:hover { color: var(--accent); border-color: var(--accent); }
+.motion-status { color: var(--text-mute); font-size: .75rem; }
+.motion-status:empty { display: none; }
+#lightbox [hidden] { display: none !important; }
