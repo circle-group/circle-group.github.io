@@ -1830,8 +1830,31 @@ section[id], .dataset-section[id] { scroll-margin-top: 72px; }
 .footer { padding: 30px 0 50px; }
 .footer p { text-align: center; font-size: .85em; color: var(--text-mute); }
 
-/* Responsive: collapse hero strip on narrow screens */
+/* Stack the teaser and show all six targets on narrow screens. */
 @media (max-width: 900px) {
+  .teaser-row { flex-direction: column; gap: 12px; padding: 14px; }
+  .teaser-source {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: min(240px, 100%);
+  }
+  .teaser-source .teaser-overlap { margin-top: 0; }
+  .teaser-source .teaser-caption-cell { grid-column: 1 / -1; }
+  .teaser-arrow { flex: none; line-height: 1; transform: rotate(90deg); }
+  .teaser-targets {
+    flex: none;
+    width: 100%;
+    max-width: 480px;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 8px;
+    align-items: start;
+  }
+  .teaser-cell { min-width: 0; }
+  .teaser-caption-cell { font-size: .75rem; }
+  .hero .zoom-hint-bar { width: 100%; max-width: 100%; font-size: .82rem; }
   .gallery-anim-pair { grid-template-columns: 1fr; }
 }
 
