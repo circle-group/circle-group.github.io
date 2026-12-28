@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>try{if(localStorage.getItem("circle-theme")==="dark"){document.querySelector('meta[name="color-scheme"]').content="dark";document.documentElement.dataset.theme="dark";}}catch{}</script>
+  <title>Page Not Found — CIRCLE Group</title>
+  <meta name="description" content="Page not found.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>
+    (() => {
+      const p = location.pathname;
+      const projects = [
+        'AdversarialSuperposition','CSB','CollapsedEffectiveOperators','DSG','DexNDF',
+        'GATES','HGR-page','HaNDF','HeatKernelTextures','LearningRiemannianGeometry',
+        'NRMF','NeuralTilting','ParaNO','PoseD-Flow','RNADyn','RNADynBench','SaMoR','TNO','hog-diff'
+      ];
+      const rm = p.match(/^\/research\/([^/]+)(\/.*)?$/);
+      if (rm) {
+        const slug = rm[1].replace(/\.html$/i, '');
+        const normalized = slug.toLowerCase() === 'learningriemanniangeomtery' ? 'learningriemanniangeometry' : slug.toLowerCase();
+        const hit = projects.find((x) => x.toLowerCase() === normalized);
+        if (hit && `/research/${hit}/` !== p) {
+          location.replace(`/research/${hit}${rm[2] || '/'}${location.search}${location.hash}`);
+          return;
+        }
+      }
+      const memberAliases = {
+        'simone-foti': 'simon-foti',
+        'dong-sig-han': 'dongsig-han',
+        'edward-stevinson': 'ed-stevinson',
+        'maximilian-krahn': 'max-krahn',
+        'maximillian-krahn': 'max-krahn',
+        'natacha-kuete-meli': 'natacha-meli',
+        'angela-todorovic': 'andjela-todorovic'
+      };
+      const mm = p.match(/^\/members\/([^/]+?)(?:\.html|\/)?$/i);
+      if (mm) {
+        const key = mm[1].toLowerCase();
+        const target = memberAliases[key] || key;
+        if (p !== `/members/${target}.html`) {
+          location.replace(`/members/${target}.html${location.search}${location.hash}`);
+        }
+      }
+    })();
+  </script>
+  <script defer src="/assets/site.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="/">CIRCLE Group</a></div></header>
+
+  <main id="main" class="container" style="padding-bottom: 80px">
+    <section class="page-intro" style="border-bottom: 0">
+      <h1>Page not found</h1>
+      <p class="lead">
+        Try our <a href="/projects/">research overview</a>, <a href="/research/">publications list</a>, or return to the <a href="/">homepage</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer"></footer>
+</body>
+</html>

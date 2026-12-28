@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>try{if(localStorage.getItem("circle-theme")==="dark"){document.querySelector('meta[name="color-scheme"]').content="dark";document.documentElement.dataset.theme="dark";}}catch{}</script>
+  <title>Research — CIRCLE Group</title>
+  <meta name="description" content="Research areas, project pages, and open-source software of the CIRCLE Group at Imperial College London.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script defer src="/assets/site.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="/">CIRCLE Group</a></div></header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-intro-row">
+          <h1>Research</h1>
+          <a class="more-link" href="/research/">Browse all publications &rarr;</a>
+        </div>
+        <p class="lead">
+          We are drawn to deep priors and structural inductive biases—the kind that bridge disciplines, inspire new mathematics, and open novel research fields. Many of our projects sit at the cusp of theory and application, where tools from geometry, topology or quantum physics can enable new forms of perception, generation, or understanding. As a result, we publish in a variety of areas that cross-feed each other, including: 3D Computer Vision, Geometric &amp; Topological Deep Learning, Generative Models, Statistical &amp; Topological Learning Theory, Mechanistic Interpretability, Quantum Computer Vision and Structural Biochemistry.
+        </p>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="section-sm">
+        <div class="research-areas">
+          <article class="research-row" id="vision">
+            <div class="research-row-fig"><img src="/images/CV.jpeg" alt="3D and 4D computer vision figures" width="420" height="262"></div>
+            <div>
+              <h3>3D &amp; 4D Computer Vision</h3>
+              <p class="research-question">How can a machine recover shape, motion, and interaction from observations that are partial or ambiguous?</p>
+              <p>We develop geometric priors, flow-matching models, and intrinsic surface representations for human motion, dexterous hand–object interaction, articulated objects of arbitrary skeleton, and 3D meshes.</p>
+              <ul class="research-works-list">
+                <li>Intrinsic mesh texturing and geodesics [<a href="/research/HeatKernelTextures/">HeatKernelTextures</a>, <a href="/research/DSG/">DSG</a>, <a href="/research/LearningRiemannianGeometry/">IntrinsicMappings</a>]</li>
+                <li>Human pose, hands, and dexterous manipulation [<a href="/research/HaNDF/">HaNDF</a>, <a href="/research/DexNDF/">DexNDF</a>, <a href="/research/NRMF/">NRMF</a>, <a href="/research/PoseD-Flow/">PoseD-Flow</a>, <a href="https://dyn-hamr.github.io/" target="_blank" rel="noopener">Dyn-HaMR</a>]</li>
+                <li>Skeleton-agnostic articulated motion [<a href="/research/SaMoR/">SAMoR</a>]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="research-row" id="tdl">
+            <div class="research-row-fig"><img loading="lazy" src="/images/TDL.png" alt="Topological deep learning overview" width="420" height="262"></div>
+            <div>
+              <h3>Geometric &amp; Topological Deep Learning</h3>
+              <p class="research-question">How should neural architectures change when data carry non-Euclidean geometry or higher-order relations beyond pairwise graphs?</p>
+              <p>We build architectures, spectral operators, and open software for simplicial and cellular complexes, combinatorial complexes, copresheaves, and domains whose topology varies across observations.</p>
+              <ul class="research-works-list">
+                <li>Topological neural networks and operators [<a href="/research/TNO/">TNO</a>, <a href="/research/CollapsedEffectiveOperators/">CollapsedEffectiveOperators</a>, <a href="https://arxiv.org/abs/2505.21251" target="_blank" rel="noopener">Copresheaves</a>]</li>
+                <li>Hodge Laplacians and multiparameter persistence [<a href="https://arxiv.org/html/2611.41894" target="_blank" rel="noopener">HodgeConcentration</a>, <a href="https://arxiv.org/abs/2604.27241" target="_blank" rel="noopener">Root2Leaf</a>, <a href="https://github.com/circle-group/cumperlay" target="_blank" rel="noopener">CuMPerLay</a>]</li>
+                <li>Monograph and open library [<a href="https://tdlbook.org/" target="_blank" rel="noopener">TDL Book</a>, <a href="https://pyt-team.github.io/" target="_blank" rel="noopener">TopoX</a>]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="research-row" id="theory">
+            <div class="research-row-fig"><img loading="lazy" src="/images/LT.jpeg" alt="Learning theory illustration" width="420" height="262"></div>
+            <div>
+              <h3>Learning Theory &amp; Mechanistic Interpretability</h3>
+              <p class="research-question">Which properties of optimization, data statistics, and representation geometry determine generalization and robustness?</p>
+              <p>Our theoretical and empirical work connects persistent homology of optimization trajectories, edge-of-stability dynamics, compressibility, stochastic differential equations, and feature superposition.</p>
+              <ul class="research-works-list">
+                <li>Optimization dynamics and generalization [<a href="/research/GATES/">GATES</a>, <a href="https://arxiv.org/abs/2407.08723" target="_blank" rel="noopener">TopologicalGeneralization</a>]</li>
+                <li>Superposition, grokking, and robustness [<a href="/research/AdversarialSuperposition/">AdversarialSuperposition</a>, <a href="https://arxiv.org/abs/2501.04697" target="_blank" rel="noopener">Grokking</a>, <a href="https://arxiv.org/abs/2603.09972" target="_blank" rel="noopener">FeatureGeometry</a>]</li>
+                <li>Stochastic bridges and heavy-tailed SDEs [<a href="/research/CSB/">ComplexSchrödingerBridges</a>, <a href="/research/NeuralTilting/">NeuralTilting</a>]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="research-row" id="science">
+            <div class="research-row-fig"><img loading="lazy" src="/images/molecule.jpg" alt="Molecular higher-order motifs" width="420" height="262"></div>
+            <div>
+              <h3>AI for Structural Biology &amp; Physics</h3>
+              <p class="research-question">How can higher-order and physics-informed priors aid modeling of molecules, biomolecular dynamics, and physical systems?</p>
+              <p>We apply topological and geometric representations to molecular generation, all-atom RNA conformational dynamics, multiscale PDE operators, surgical scene understanding, and particle reconstruction with CERN.</p>
+              <ul class="research-works-list">
+                <li>Molecules and RNA dynamics [<a href="/research/RNADyn/">RNADyn</a>, <a href="/research/RNADynBench/">RNADynBench</a>, <a href="/research/HGR-page/">HGR</a>, <a href="/research/hog-diff/">HOG-Diff</a>]</li>
+                <li>Physical and medical systems [<a href="/research/ParaNO/">ParaNO</a>, <a href="https://wngtn.github.io/TopoOR/" target="_blank" rel="noopener">TopoOR</a>]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="research-row" id="quantum">
+            <div class="research-row-fig"><img loading="lazy" src="/images/QCVML.jpeg" alt="Quantum computer vision pipeline" width="420" height="262"></div>
+            <div>
+              <h3>Quantum Computer Vision &amp; Machine Learning</h3>
+              <p class="research-question">Where can quantum annealing or gate-based interference offer useful primitives for combinatorial vision and learning?</p>
+              <p>We study hybrid quantum–classical optimization, permutation synchronization, and interference-based learning architectures.</p>
+              <ul class="research-works-list">
+                <li>Quantum vision and learning [<a href="https://quantumcomputervision.github.io/" target="_blank" rel="noopener">QCV Initiative</a>, <a href="https://arxiv.org/abs/2510.07317" target="_blank" rel="noopener">QeCV</a>, <a href="https://arxiv.org/abs/2608.19043" target="_blank" rel="noopener">Bernstein–Vazirani Networks</a>]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="research-row" id="robotics">
+            <div class="research-row-fig"><img loading="lazy" src="/images/robotics.jpg" alt="DexNDF dexterous robotic manipulation overview" width="420" height="262"></div>
+            <div>
+              <h3>Robotics</h3>
+              <p class="research-question">How can geometric and topological priors enable robots to grasp, manipulate, and act across diverse embodiments and environments?</p>
+              <p>We model robot configuration spaces on Riemannian product manifolds to learn object-aware manipulation priors, zero-shot cross-hand transfer, rotational dynamics, and topological scene representations for robotic and surgical environments.</p>
+              <ul class="research-works-list">
+                <li>Dexterous manipulation and grasping priors [<a href="/research/DexNDF/">DexNDF</a>, <a href="/research/HaNDF/">HaNDF</a>]</li>
+                <li>Spatial dynamics and surgical scene understanding [<a href="https://wngtn.github.io/TopoOR/" target="_blank" rel="noopener">TopoOR</a>, <a href="https://ophnet-3d.github.io/" target="_blank" rel="noopener">OphNet-3D</a>, <a href="https://bastianlb.github.io/forecasting-rotational-dynamics/" target="_blank" rel="noopener">SO(3) Dynamics</a>]</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="section tinted rule" id="project-gallery">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:10px">
+          <h2>Selected project pages</h2>
+        </div>
+        <div id="project-filters" class="topic-filter-links" role="group" aria-label="Filter project pages by area"></div>
+        <div id="projects" class="project-grid"></div>
+      </div>
+    </section>
+
+    <section class="section rule">
+      <div class="container">
+        <div class="section-head">
+          <h2>Books &amp; open-source software</h2>
+          <a class="more-link" href="https://github.com/circle-group" target="_blank" rel="noopener">github.com/circle-group &nearrow;</a>
+        </div>
+        <div class="resource-list">
+          <div class="resource-item">
+            <h3><a href="https://tdlbook.org/" target="_blank" rel="noopener">Topological Deep Learning (Book) &nearrow;</a></h3>
+            <p>Reference monograph developing a common framework for deep learning on simplicial, cellular, and combinatorial complexes.</p>
+          </div>
+          <div class="resource-item">
+            <h3><a href="https://pyt-team.github.io/" target="_blank" rel="noopener">TopoX &nearrow;</a></h3>
+            <p>Open-source Python software suite (TopoNetX, TopoModelX, TopoEmbedX) for topological computation and neural networks.</p>
+          </div>
+          <div class="resource-item">
+            <h3><a href="https://github.com/circle-group/DiGeo" target="_blank" rel="noopener">DiGeo &nearrow;</a></h3>
+            <p>Parallelised differentiable straightest geodesics, vector transport, and Riemannian optimization on triangular meshes.</p>
+          </div>
+          <div class="resource-item">
+            <h3><a href="https://github.com/circle-group/hktex" target="_blank" rel="noopener">Heat Kernel Textures &amp; CuMPerLay &nearrow;</a></h3>
+            <p>UV-free intrinsic mesh texturing via geodesic heat kernels and differentiable multiparameter persistence layers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"></footer>
+  <script type="module" src="/assets/projects.js"></script>
+</body>
+</html>
