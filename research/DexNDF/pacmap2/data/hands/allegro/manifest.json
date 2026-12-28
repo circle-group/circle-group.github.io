@@ -1,0 +1,26 @@
+{
+ "links": {
+  "base_link": "base_link.json",
+  "link_0.0": "link_0.0.json",
+  "link_1.0": "link_1.0.json",
+  "link_2.0": "link_2.0.json",
+  "link_3.0": "link_3.0.json",
+  "link_3.0_tip": "link_3.0_tip.json",
+  "link_4.0": "link_4.0.json",
+  "link_5.0": "link_5.0.json",
+  "link_6.0": "link_6.0.json",
+  "link_7.0": "link_7.0.json",
+  "link_7.0_tip": "link_7.0_tip.json",
+  "link_8.0": "link_8.0.json",
+  "link_9.0": "link_9.0.json",
+  "link_10.0": "link_10.0.json",
+  "link_11.0": "link_11.0.json",
+  "link_11.0_tip": "link_11.0_tip.json",
+  "link_12.0": "link_12.0.json",
+  "link_13.0": "link_13.0.json",
+  "link_14.0": "link_14.0.json",
+  "link_15.0": "link_15.0.json",
+  "link_15.0_tip": "link_15.0_tip.json"
+ },
+ "source": "/data2/home/zl7625/iccv2027/ManipTrans/maniptrans_envs/assets/allegro_hand/allegro_hand_right_glb.urdf"
+}

@@ -68,36 +68,66 @@
     });
   });
 
-  // ── Double-click image/gif lightbox ──
+  // Images and videos share the enlarged view.
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbVideo = document.getElementById('lightbox-video');
   const lbCap = document.getElementById('lightbox-caption');
-  if (lightbox && lbImg) {
-    const openLB = (src, alt) => {
-      lbImg.src = src;
-      lbImg.alt = alt || '';
-      lbCap.textContent = alt || '';
+  if (lightbox && lbImg && lbVideo) {
+    let opener = null;
+    const openLB = (media) => {
+      opener = media;
+      const isVideo = media instanceof HTMLVideoElement;
+      document.dispatchEvent(new Event('motion-lightbox-open'));
+      lbImg.hidden = isVideo;
+      lbVideo.hidden = !isVideo;
+      lbVideo.pause();
+      if (isVideo) {
+        lbVideo.muted = true;
+        lbVideo.poster = media.poster;
+        lbVideo.src = media.currentSrc || media.dataset.src;
+        const time = media.currentTime;
+        lbVideo.onloadedmetadata = () => {
+          lbVideo.currentTime = Math.min(time, lbVideo.duration - 0.001);
+          lbVideo.play().catch(() => {});
+        };
+      } else {
+        lbVideo.removeAttribute('src');
+        lbVideo.load();
+        lbImg.src = media.currentSrc || media.src;
+        lbImg.alt = media.alt || '';
+      }
+      lbCap.textContent = media.getAttribute('aria-label') || media.alt || '';
       lightbox.classList.add('visible');
       lightbox.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     };
     const closeLB = () => {
+      lbVideo.pause();
+      lbVideo.onloadedmetadata = null;
+      lbVideo.removeAttribute('src');
+      lbVideo.load();
       lightbox.classList.remove('visible');
       lightbox.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
-      // free memory after fade
-      setTimeout(() => { if (!lightbox.classList.contains('visible')) lbImg.src = ''; }, 300);
+      document.dispatchEvent(new Event('motion-lightbox-close'));
+      if (opener) opener.focus({preventScroll: true});
+      setTimeout(() => { if (!lightbox.classList.contains('visible')) lbImg.removeAttribute('src'); }, 300);
     };
-    // Bind dblclick to all imgs that are "content" (skip tiny icons)
     document.querySelectorAll('img').forEach((img) => {
       if (img.id === 'lightbox-img') return;
       img.style.cursor = 'zoom-in';
-      img.addEventListener('dblclick', (e) => {
-        e.preventDefault();
-        openLB(img.currentSrc || img.src, img.alt);
+      img.addEventListener('dblclick', (e) => { e.preventDefault(); openLB(img); });
+    });
+    document.querySelectorAll('video.motion-video').forEach((video) => {
+      video.addEventListener('click', () => openLB(video));
+      video.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(video); }
       });
     });
-    lightbox.addEventListener('click', closeLB);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target !== lbVideo) closeLB();
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && lightbox.classList.contains('visible')) closeLB();
     });

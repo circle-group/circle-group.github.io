@@ -1,0 +1,56 @@
+{
+ "entries": [
+  {
+   "key": "camera-inspire",
+   "object": "Camera",
+   "hand": "Inspire",
+   "points": "data/camera-inspire/points.json",
+   "field": "data/camera-inspire/field.json",
+   "field_png": "data/camera-inspire/field.png",
+   "field_values": "data/camera-inspire/field_values.bin",
+   "hand_manifest": "../pose-map/data/hand/manifest.json",
+   "hand_dir": "../pose-map/data/hand/",
+   "mesh": "../pose-map/data/object_vc.json",
+   "view": "../pose-map/view.json"
+  },
+  {
+   "key": "can-inspire",
+   "object": "Can",
+   "hand": "Inspire",
+   "points": "data/can-inspire/points.json",
+   "field": "data/can-inspire/field.json",
+   "field_png": "data/can-inspire/field.png",
+   "field_values": "data/can-inspire/field_values.bin",
+   "hand_manifest": "../pose-map/data/hand/manifest.json",
+   "hand_dir": "../pose-map/data/hand/",
+   "mesh": "data/can-inspire/object.json",
+   "view": "data/can-inspire/view.json"
+  },
+  {
+   "key": "can-allegro",
+   "object": "Can",
+   "hand": "Allegro",
+   "points": "data/can-allegro/points.json",
+   "field": "data/can-allegro/field.json",
+   "field_png": "data/can-allegro/field.png",
+   "field_values": "data/can-allegro/field_values.bin",
+   "hand_manifest": "data/hands/allegro/manifest.json",
+   "hand_dir": "data/hands/allegro/",
+   "mesh": "data/can-allegro/object.json",
+   "view": "data/can-allegro/view.json"
+  },
+  {
+   "key": "bottle-allegro",
+   "object": "Bottle",
+   "hand": "Allegro",
+   "points": "data/bottle-allegro/points.json",
+   "field": "data/bottle-allegro/field.json",
+   "field_png": "data/bottle-allegro/field.png",
+   "field_values": "data/bottle-allegro/field_values.bin",
+   "hand_manifest": "data/hands/allegro/manifest.json",
+   "hand_dir": "data/hands/allegro/",
+   "mesh": "data/bottle-allegro/object.json",
+   "view": "data/bottle-allegro/view.json"
+  }
+ ]
+}
